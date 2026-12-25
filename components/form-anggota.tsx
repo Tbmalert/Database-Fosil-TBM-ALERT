@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { KOLOM, anggotaInputSchema, type AnggotaInput } from "@/lib/schema";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,18 @@ export function FormAnggota({
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
   const [duplikat, setDuplikat] = useState<{ tahun: string; ID: string; nama: string }[] | null>(null);
+
+  // Peringatkan bila halaman ditinggalkan dengan isian belum disimpan.
+  const kotor = JSON.stringify(nilai) !== JSON.stringify(awal ?? KOSONG);
+  useEffect(() => {
+    if (!kotor) return;
+    const cegah = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", cegah);
+    return () => window.removeEventListener("beforeunload", cegah);
+  }, [kotor]);
 
   function ubah(k: keyof AnggotaInput, v: string) {
     setDuplikat(null);
