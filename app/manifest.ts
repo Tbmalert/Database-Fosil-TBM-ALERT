@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Database Fosil TBM ALERT",
     short_name: "Fosil ALERT",
     description: "Database anggota TBM ALERT",
-    start_url: "/",
+    start_url: "/dashboard",
     display: "standalone",
     background_color: "#FFFFFF",
     theme_color: "#000000",

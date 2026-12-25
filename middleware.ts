@@ -7,7 +7,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function middleware(req: NextRequest) {
   const adaCookie = req.cookies.has("sesi");
-  if (!adaCookie && req.nextUrl.pathname !== "/login") {
+  if (!adaCookie && req.nextUrl.pathname !== "/login" && req.nextUrl.pathname !== "/") {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
