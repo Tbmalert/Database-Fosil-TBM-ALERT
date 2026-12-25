@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "uji:baca": "node --env-file=.env.local --import tsx scripts/uji-baca.ts",
+    "uji:tulis": "node --env-file=.env.local --import tsx scripts/uji-tulis.ts",
+    "buat:tiruan": "node --env-file=.env.local --import tsx scripts/buat-spreadsheet-tiruan.ts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
@@ -37,6 +40,7 @@
     "postcss": "8.5.6",
     "tailwindcss": "3.4.18",
     "tailwindcss-animate": "1.0.7",
+    "tsx": "^4.21.0",
     "typescript": "5.9.3"
   },
   "allowScripts": {
