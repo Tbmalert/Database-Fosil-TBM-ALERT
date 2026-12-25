@@ -47,7 +47,7 @@ const config: Config = {
         },
       },
       borderRadius: {
-        lg: "8px",
+        lg: "6px",
         md: "6px",
         sm: "4px",
       },

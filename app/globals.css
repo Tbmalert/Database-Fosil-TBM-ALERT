@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    /* design.md: primer #1D4ED8, latar #F8FAFC, teks #0F172a, sekunder #475569,
-       bahaya #B91C1C, sukses #15803D */
-    --background: 220 33% 98%; /* #F8FAFC */
-    --foreground: 222 47% 11%; /* #0F172A */
-    --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 222 47% 11%;
-    --primary: 224 76% 48%; /* #1D4ED8 */
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 96%;
-    --secondary-foreground: 215 16% 35%; /* #475569 */
-    --muted: 220 14% 96%;
-    --muted-foreground: 215 16% 35%;
-    --accent: 224 76% 95%;
-    --accent-foreground: 224 76% 35%;
-    --destructive: 0 72% 41%; /* #B91C1C */
+    /* design.md: hitam #000, oranye #ED5D3A, oranye tua #B93F1F,
+       putih #FFF, garis #D9D9D9, bahaya #A8261D */
+    --background: 0 0% 100%;
+    --foreground: 0 0% 0%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 0%;
+    --primary: 12 83% 58%; /* #ED5D3A */
+    --primary-foreground: 0 0% 0%;
+    --secondary: 0 0% 96%;
+    --secondary-foreground: 0 0% 0%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 35%;
+    --accent: 12 83% 96%;
+    --accent-foreground: 12 71% 42%; /* #B93F1F */
+    --destructive: 4 71% 39%; /* #A8261D */
     --destructive-foreground: 0 0% 100%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 224 76% 48%;
-    --radius: 8px;
+    --border: 0 0% 85%; /* #D9D9D9 */
+    --input: 0 0% 85%;
+    --ring: 12 83% 58%;
+    --radius: 6px;
   }
 
   * {
@@ -32,8 +32,23 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: Inter, system-ui, sans-serif;
+    font-family: "Source Sans 3", system-ui, sans-serif;
     font-size: 16px;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.01em;
+  }
+}
+
+@layer components {
+  .tautan {
+    @apply text-accent-foreground underline underline-offset-2;
+  }
+  .angka {
+    font-variant-numeric: tabular-nums;
   }
 }

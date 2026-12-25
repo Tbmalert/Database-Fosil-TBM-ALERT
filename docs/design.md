@@ -7,17 +7,20 @@
 - Sembunyikan menu yang tidak boleh diakses peran tersebut.
 
 ## 2. Gaya visual
-| Token | Nilai |
-|---|---|
-| Primer | `#1D4ED8` |
-| Latar | `#F8FAFC` |
-| Permukaan | `#FFFFFF` |
-| Teks | `#0F172A` |
-| Teks sekunder | `#475569` |
-| Bahaya | `#B91C1C` |
-| Sukses | `#15803D` |
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| Hitam | `#000000` | Header, navigasi, teks |
+| Oranye | `#ED5D3A` | Tombol utama (teks hitam), tahun aktif |
+| Oranye tua | `#B93F1F` | Tautan dan teks oranye di latar putih |
+| Putih | `#FFFFFF` | Latar isi |
+| Garis | `#D9D9D9` | Pemisah baris |
+| Bahaya | `#A8261D` | Hapus (tombol bergaris, selalu berlabel) |
 
-- Font: Inter, cadangan `system-ui, sans-serif`. Teks isi 16px.
+- Header dan navigasi hitam, area data tetap putih agar mudah dibaca.
+- Oranye hanya untuk yang bisa diklik atau sedang dipilih.
+- Jangan pakai teks putih di atas oranye, atau teks kecil `#ED5D3A` di atas putih. Kontrasnya kurang.
+
+- Font: Source Sans 3, cadangan `system-ui, sans-serif`. Teks isi 16px.
 - Radius 8px, jarak kelipatan 4px, area sentuh minimal 44px.
 - Komponen: Tailwind CSS + shadcn/ui.
 

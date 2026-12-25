@@ -1,6 +1,10 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Peran } from "@/lib/roles";
 import { TombolKeluar } from "@/components/tombol-keluar";
+import { cn } from "@/lib/utils";
 
 const menu = [
   { href: "/", label: "Dashboard" },
@@ -9,39 +13,70 @@ const menu = [
   { href: "/profil", label: "Profil" },
 ] as const;
 
-export function Nav({ peran, email }: { peran: Peran; email: string }) {
+function aktif(pathname: string, href: string) {
+  return href === "/" ? pathname === "/" : pathname.startsWith(href);
+}
+
+export function Header({ peran, email }: { peran: Peran; email: string }) {
+  const pathname = usePathname();
+  return (
+    <header className="sticky top-0 z-20 bg-black text-white">
+      <div className="flex h-14 items-center justify-between gap-3 px-4">
+        <Link href="/" className="text-sm font-semibold tracking-tight">
+          Database Fosil TBM ALERT
+        </Link>
+        <div className="flex items-center gap-3 md:hidden">
+          <span className="max-w-[9rem] truncate text-xs text-white/60">{email}</span>
+          <TombolKeluar gelap />
+        </div>
+        <span className="hidden max-w-[16rem] truncate text-xs text-white/60 md:block">
+          {email} · {peran}
+        </span>
+      </div>
+      <span className="sr-only">{pathname}</span>
+    </header>
+  );
+}
+
+export function Nav({ peran }: { peran: Peran }) {
+  const pathname = usePathname();
   const tampil = menu.filter((m) => !("superadmin" in m) || peran === "superadmin");
 
   return (
     <>
       {/* Desktop: sidebar */}
-      <aside className="hidden md:flex md:w-56 md:flex-col md:border-r md:bg-card md:px-3 md:py-4">
-        <p className="px-2 text-sm font-semibold">Database Fosil</p>
-        <p className="mb-4 px-2 text-xs text-muted-foreground">TBM ALERT</p>
-        <nav className="flex-1 space-y-1">
+      <aside className="hidden w-52 shrink-0 bg-black px-2 py-4 text-white md:block">
+        <nav className="space-y-0.5">
           {tampil.map((m) => (
             <Link
               key={m.href}
               href={m.href}
-              className="flex min-h-11 items-center rounded-md px-3 text-sm hover:bg-secondary"
+              className={cn(
+                "flex min-h-11 items-center rounded-md px-3 text-sm",
+                aktif(pathname, m.href)
+                  ? "bg-white/10 font-semibold text-primary"
+                  : "text-white/80 hover:bg-white/5 hover:text-white"
+              )}
             >
               {m.label}
             </Link>
           ))}
         </nav>
-        <div className="space-y-2 border-t pt-3">
-          <p className="truncate px-2 text-xs text-muted-foreground">{email}</p>
-          <TombolKeluar />
+        <div className="mt-6 border-t border-white/15 pt-3">
+          <TombolKeluar gelap />
         </div>
       </aside>
 
       {/* HP: navigasi bawah */}
-      <nav className="fixed inset-x-0 bottom-0 z-10 flex border-t bg-card md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex bg-black text-white md:hidden">
         {tampil.map((m) => (
           <Link
             key={m.href}
             href={m.href}
-            className="flex min-h-14 flex-1 flex-col items-center justify-center text-xs text-muted-foreground"
+            className={cn(
+              "flex min-h-14 flex-1 flex-col items-center justify-center text-xs",
+              aktif(pathname, m.href) ? "font-semibold text-primary" : "text-white/70"
+            )}
           >
             {m.label}
           </Link>

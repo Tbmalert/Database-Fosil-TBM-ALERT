@@ -4,7 +4,8 @@ import { wajibSesi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
 import { bacaTahun, daftarTahun, SheetError } from "@/lib/sheets";
 import { saringUrut, URUTAN, type Urutan } from "@/lib/data";
-import { tahunSchema, KOLOM } from "@/lib/schema";
+import { tahunSchema } from "@/lib/schema";
+import { cn } from "@/lib/utils";
 
 export default async function DaftarData({
   params,
@@ -32,10 +33,10 @@ export default async function DaftarData({
     const pesan = e instanceof SheetError ? e.message : "Data gagal dimuat";
     return (
       <div>
-        <h1 className="text-xl font-semibold">Data {tahun}</h1>
-        <div className="mt-4 rounded-lg border bg-card p-4">
+        <h1 className="text-2xl font-semibold">Data {tahun}</h1>
+        <div className="mt-4 rounded-md border p-4">
           <p className="text-sm text-destructive">{pesan}</p>
-          <Link href={`/data/${tahun}`} className="mt-3 inline-block text-sm text-primary underline">
+          <Link href={`/data/${tahun}`} className="tautan mt-3 inline-block text-sm">
             Coba lagi
           </Link>
         </div>
@@ -44,117 +45,90 @@ export default async function DaftarData({
   }
 
   return (
-    <div>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">Data {tahun}</h1>
-        <div className="flex gap-2">
-          <Link href="/" className="inline-flex min-h-11 items-center text-sm text-primary underline">
-            Ganti tahun
-          </Link>
-          {bolehTulis(sesi.peran) && (
-            <>
-              <a
-                href={`/api/ekspor?tahun=${tahun}`}
-                className="inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium hover:bg-secondary"
-              >
-                Ekspor
-              </a>
-              <Link
-                href={`/data/${tahun}/tambah`}
-                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-              >
-                Tambah
-              </Link>
-            </>
-          )}
-        </div>
-      </div>
-
-      <form className="mt-4 flex flex-col gap-2 sm:flex-row" action={`/data/${tahun}`}>
+    <div className="max-w-3xl">
+      <form className="flex gap-2" action={`/data/${tahun}`}>
         <input
           name="q"
           defaultValue={q}
           placeholder="Cari nama…"
-          className="h-11 flex-1 rounded-md border border-input bg-card px-3"
+          className="h-11 flex-1 rounded-md border border-input bg-card px-3 text-base"
         />
-        <div className="flex gap-2">
-          <select
-            name="urut"
-            defaultValue={urut}
-            className="h-11 rounded-md border border-input bg-card px-2"
-            aria-label="Urutkan"
-          >
-            <option value="nama">Nama A–Z</option>
-            <option value="nama-turun">Nama Z–A</option>
-            <option value="id">ID</option>
-          </select>
-          <button
-            type="submit"
-            className="h-11 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-          >
-            Cari
-          </button>
-        </div>
+        <input type="hidden" name="urut" value={urut} />
+        <button
+          type="submit"
+          className="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+        >
+          Cari
+        </button>
       </form>
 
-      <p className="mt-3 text-sm text-muted-foreground">
-        {list.length} data{q ? ` untuk “${q}”` : ""}
-      </p>
+      <div className="mt-3 flex gap-1 overflow-x-auto pb-1">
+        {tahunList.map((t) => (
+          <Link
+            key={t}
+            href={`/data/${t}`}
+            className={cn(
+              "angka flex min-h-11 shrink-0 items-center rounded-md border px-3 text-sm",
+              t === tahun
+                ? "border-primary bg-primary font-semibold text-primary-foreground"
+                : "border-border text-foreground hover:bg-secondary"
+            )}
+          >
+            {t}
+          </Link>
+        ))}
+      </div>
+
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className="angka text-sm text-muted-foreground">
+          {list.length} orang{q ? ` untuk “${q}”` : ""}
+        </p>
+        <div className="flex items-center gap-3">
+          {bolehTulis(sesi.peran) && (
+            <a href={`/api/ekspor?tahun=${tahun}`} className="tautan text-sm">
+              Ekspor
+            </a>
+          )}
+          {bolehTulis(sesi.peran) && (
+            <Link
+              href={`/data/${tahun}/tambah`}
+              className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            >
+              Tambah
+            </Link>
+          )}
+        </div>
+      </div>
 
       {list.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
           {q ? "Nama tidak ditemukan." : "Belum ada data di tahun ini."}
         </p>
       ) : (
-        <>
-          {/* HP: kartu */}
-          <ul className="mt-3 space-y-2 md:hidden">
-            {list.map((a) => (
-              <li key={a.ID}>
-                <Link href={`/data/${tahun}/${a.ID}`} className="block rounded-lg border bg-card p-4">
-                  <p className="font-medium">{a["Nama Lengkap"]}</p>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {[a["Divisi/Jabatan Terakhir"], a["Homebase coas saat ini"], a["Nomor HP"]]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </p>
-                </Link>
-              </li>
-            ))}
-          </ul>
-
-          {/* Desktop: tabel */}
-          <div className="mt-3 hidden overflow-x-auto rounded-lg border bg-card md:block">
-            <table className="w-full text-sm">
-              <thead className="bg-secondary text-left">
-                <tr>
-                  {KOLOM.map((k) => (
-                    <th key={k} className="whitespace-nowrap px-3 py-2 font-medium">
-                      {k}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {list.map((a) => (
-                  <tr key={a.ID} className="border-t hover:bg-secondary/50">
-                    {KOLOM.map((k) => (
-                      <td key={k} className="whitespace-nowrap px-3 py-2">
-                        {k === "Nama Lengkap" ? (
-                          <Link href={`/data/${tahun}/${a.ID}`} className="text-primary underline">
-                            {a["Nama Lengkap"]}
-                          </Link>
-                        ) : (
-                          a[k]
-                        )}
-                      </td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </>
+        <ul className="mt-2 divide-y rounded-md border">
+          {list.map((a) => (
+            <li key={a.ID}>
+              <Link
+                href={`/data/${tahun}/${a.ID}`}
+                className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-secondary"
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">
+                    {a["Nama Lengkap"]}
+                    {a["Nama Panggilan"] && (
+                      <span className="font-normal text-muted-foreground"> · {a["Nama Panggilan"]}</span>
+                    )}
+                  </span>
+                  <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+                    {[a["Homebase coas saat ini"], a["Divisi/Jabatan Terakhir"]].filter(Boolean).join(" · ") ||
+                      "—"}
+                  </span>
+                </span>
+                <span className="angka shrink-0 text-sm text-muted-foreground">{a["Nomor HP"]}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );

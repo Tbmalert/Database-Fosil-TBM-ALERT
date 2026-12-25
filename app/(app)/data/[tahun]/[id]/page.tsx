@@ -23,7 +23,7 @@ export default async function Detail({
     return (
       <div>
         <p className="text-sm text-destructive">{pesan}</p>
-        <Link href={`/data/${tahun}`} className="mt-3 inline-block text-sm text-primary underline">
+        <Link href={`/data/${tahun}`} className="tautan mt-3 inline-block text-sm">
           Coba lagi
         </Link>
       </div>
@@ -33,26 +33,29 @@ export default async function Detail({
 
   return (
     <div className="max-w-2xl">
-      <Link href={`/data/${tahun}`} className="text-sm text-primary underline">
+      <Link href={`/data/${tahun}`} className="tautan text-sm">
         ← Kembali ke data {tahun}
       </Link>
-      <h1 className="mt-2 text-xl font-semibold">{anggota["Nama Lengkap"]}</h1>
+      <h1 className="mt-2 text-2xl font-semibold">{anggota["Nama Lengkap"]}</h1>
+      <p className="mt-0.5 text-sm text-muted-foreground">{anggota["Divisi/Jabatan Terakhir"] || "—"}</p>
+
       {bolehTulis(sesi.peran) && (
-        <div className="mt-3 flex gap-2">
+        <div className="mt-4 flex gap-2">
           <Link
             href={`/data/${tahun}/${id}/edit`}
-            className="inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium hover:bg-secondary"
+            className="inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-semibold hover:bg-secondary"
           >
             Edit
           </Link>
           <TombolHapus tahun={tahun} id={id} nama={anggota["Nama Lengkap"]} />
         </div>
       )}
-      <dl className="mt-4 divide-y rounded-lg border bg-card">
+
+      <dl className="mt-5 divide-y rounded-md border">
         {KOLOM.filter((k) => k !== "Nama Lengkap").map((k) => (
           <div key={k} className="grid grid-cols-2 gap-3 px-4 py-3">
             <dt className="text-sm text-muted-foreground">{k}</dt>
-            <dd className="text-sm break-words">{anggota[k] || "—"}</dd>
+            <dd className="angka break-words text-sm">{anggota[k] || "—"}</dd>
           </div>
         ))}
       </dl>
