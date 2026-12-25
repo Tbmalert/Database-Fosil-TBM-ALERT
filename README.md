@@ -30,6 +30,7 @@ Instagram | Alamat Asal | Alamat Saat Ini | Homebase coas saat ini | Kesibukan S
 ```
 
 - Kalau header tidak sama, sistem **tidak menulis apa pun** dan menampilkan pesan berisi nama sheet.
+- Dua sheet bantu dibuat otomatis saat pertama dipakai: **`Terhapus`** (arsip baris yang dihapus) dan **`Log`** (aktivitas tambah/ubah/hapus/pulihkan). Jangan ubah header keduanya.
 - `ID` dibuat server, format `2022-ab12`. Baris tanpa ID diberi ID saat pertama dibaca.
 - Semua tulis memakai `RAW` (nol di depan No HP aman, isi tidak dijalankan sebagai rumus).
 - Edit memakai pemeriksaan isi lama; jika sudah diubah orang lain → 409, minta muat ulang.

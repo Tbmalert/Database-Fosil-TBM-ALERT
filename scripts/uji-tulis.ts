@@ -34,7 +34,7 @@ async function main() {
   );
   console.log("Bentrok:", await bentrok);
 
-  await hapusAnggota("2022", a.ID);
+  await hapusAnggota("2022", a.ID, "uji");
   console.log("Hapus OK");
 
   const sisa = await bacaTahun("2022");

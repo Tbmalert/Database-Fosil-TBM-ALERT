@@ -1,6 +1,6 @@
 import { sesiApi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
-import { tambahAnggota, bacaTahun, SheetError } from "@/lib/sheets";
+import { tambahAnggota, bacaTahun, catatLog, SheetError } from "@/lib/sheets";
 import { saringUrut, URUTAN, type Urutan } from "@/lib/data";
 import { tahunSchema, anggotaInputSchema } from "@/lib/schema";
 
@@ -35,7 +35,9 @@ export async function POST(req: Request, { params }: { params: Promise<{ tahun: 
     return Response.json({ pesan: "Periksa kembali isian.", galat: p.error.flatten().fieldErrors }, { status: 400 });
   }
   try {
-    return Response.json(await tambahAnggota(tahun, p.data), { status: 201 });
+    const hasil = await tambahAnggota(tahun, p.data);
+    await catatLog(s.email, "tambah", tahun, hasil.ID, hasil["Nama Lengkap"]);
+    return Response.json(hasil, { status: 201 });
   } catch (e) {
     const status = e instanceof SheetError ? e.status : 500;
     return Response.json({ pesan: e instanceof Error ? e.message : "Gagal menyimpan" }, { status });

@@ -1,6 +1,6 @@
 import { sesiApi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
-import { editAnggota, hapusAnggota, SheetError } from "@/lib/sheets";
+import { editAnggota, hapusAnggota, catatLog, SheetError } from "@/lib/sheets";
 import { tahunSchema, idSchema, anggotaInputSchema } from "@/lib/schema";
 
 async function cek(tahun: string, id: string) {
@@ -26,7 +26,9 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ tahun:
   }
   try {
     const versiLama = typeof body?.versiLama === "string" ? body.versiLama : undefined;
-    return Response.json(await editAnggota(tahun, id, p.data, versiLama));
+    const hasil = await editAnggota(tahun, id, p.data, versiLama);
+    await catatLog(s.email, "edit", tahun, id, hasil["Nama Lengkap"]);
+    return Response.json(hasil);
   } catch (e) {
     const status = e instanceof SheetError ? e.status : 500;
     return Response.json({ pesan: e instanceof Error ? e.message : "Gagal menyimpan" }, { status });
@@ -42,7 +44,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ tahu
   const salah = await cek(tahun, id);
   if (salah) return salah;
   try {
-    await hapusAnggota(tahun, id);
+    await hapusAnggota(tahun, id, s.email);
     return Response.json({ ok: true });
   } catch (e) {
     const status = e instanceof SheetError ? e.status : 500;

@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { Peran } from "@/lib/roles";
+import { bolehKelolaAkun, bolehTulis, type Peran } from "@/lib/roles";
 import { TombolKeluar } from "@/components/tombol-keluar";
 import { cn } from "@/lib/utils";
 
 const menu = [
   { href: "/", label: "Dashboard" },
+  { href: "/cari", label: "Cari" },
   { href: "/data", label: "Data" },
+  { href: "/terhapus", label: "Terhapus", admin: true },
   { href: "/akun", label: "Akun", superadmin: true },
+  { href: "/log", label: "Log", superadmin: true },
   { href: "/profil", label: "Profil" },
 ] as const;
 
@@ -17,8 +20,15 @@ function aktif(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname.startsWith(href);
 }
 
+function menuUntuk(peran: Peran) {
+  return menu.filter((m) => {
+    if ("superadmin" in m && m.superadmin) return bolehKelolaAkun(peran);
+    if ("admin" in m && m.admin) return bolehTulis(peran);
+    return true;
+  });
+}
+
 export function Header({ peran, email }: { peran: Peran; email: string }) {
-  const pathname = usePathname();
   return (
     <header className="sticky top-0 z-20 bg-black text-white">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
@@ -33,14 +43,13 @@ export function Header({ peran, email }: { peran: Peran; email: string }) {
           {email} · {peran}
         </span>
       </div>
-      <span className="sr-only">{pathname}</span>
     </header>
   );
 }
 
 export function Nav({ peran }: { peran: Peran }) {
   const pathname = usePathname();
-  const tampil = menu.filter((m) => !("superadmin" in m) || peran === "superadmin");
+  const tampil = menuUntuk(peran);
 
   return (
     <>
@@ -67,14 +76,14 @@ export function Nav({ peran }: { peran: Peran }) {
         </div>
       </aside>
 
-      {/* HP: navigasi bawah */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex bg-black text-white md:hidden">
+      {/* HP: navigasi bawah, bisa digeser bila banyak menu */}
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex overflow-x-auto bg-black text-white md:hidden">
         {tampil.map((m) => (
           <Link
             key={m.href}
             href={m.href}
             className={cn(
-              "flex min-h-14 flex-1 flex-col items-center justify-center text-xs",
+              "flex min-h-14 min-w-[4.5rem] flex-1 shrink-0 flex-col items-center justify-center text-xs",
               aktif(pathname, m.href) ? "font-semibold text-primary" : "text-white/70"
             )}
           >

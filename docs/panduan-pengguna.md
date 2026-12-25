@@ -34,7 +34,10 @@ Kalau muncul **"Data ini sudah diubah orang lain. Muat ulang."** berarti orang l
 1. Buka detail → klik **Hapus**.
 2. Periksa nama di dialog, lalu **Ya, hapus**.
 
-Data langsung hilang dari sheet dan **tidak bisa dikembalikan** dari web. Kalau salah hapus, ambil dari backup bulanan.
+Data dipindah ke sheet **Terhapus** di spreadsheet. Salah hapus? Buka menu **Terhapus** → klik **Pulihkan** pada baris itu; data kembali ke tahun asalnya.
+
+## Log aktivitas (super admin)
+Menu **Log** mencatat siapa menambah, mengubah, menghapus, atau memulihkan data, beserta waktu dan nama orangnya.
 
 ## Ekspor (admin)
 Di halaman tahun, klik **Ekspor** untuk mengunduh CSV. Buka dengan Google Sheets agar angka 0 di depan nomor HP tetap utuh.

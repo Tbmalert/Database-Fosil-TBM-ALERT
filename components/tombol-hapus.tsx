@@ -40,7 +40,7 @@ export function TombolHapus({ tahun, id, nama }: { tahun: string; id: string; na
           <div className="w-full max-w-sm rounded-lg border bg-card p-5">
             <p className="font-medium">Hapus data ini?</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              {nama} akan dihapus dari sheet {tahun}. Tindakan ini tidak bisa dibatalkan.
+              {nama} akan dihapus dari sheet {tahun}. Bisa dipulihkan lagi dari halaman Terhapus.
             </p>
             {pesan && <p className="mt-2 text-sm text-destructive">{pesan}</p>}
             <div className="mt-4 flex justify-end gap-2">

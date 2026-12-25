@@ -168,15 +168,19 @@ export async function cariByid(
   return null;
 }
 
-/** Tambah satu anggota di baris pertama yang kosong. */
-export async function tambahAnggota(tahun: string, input: Omit<Anggota, "ID">): Promise<Anggota> {
+/** Tambah satu anggota (ID opsional untuk pemulihan); default ID baru. */
+export async function tambahAnggota(
+  tahun: string,
+  input: Omit<Anggota, "ID">,
+  id?: string
+): Promise<Anggota> {
   const err = await cekHeader(tahun);
   if (err) throw new SheetError(err, 422);
   const res = await retry(() =>
     client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A2:A` })
   );
   const jumlah = (res.data.values || []).filter((r) => String(r[0] || "").trim() !== "").length;
-  const anggota: Anggota = { ...input, ID: buatId(tahun) };
+  const anggota: Anggota = { ...input, ID: id ?? buatId(tahun) };
   await retry(() =>
     client().spreadsheets.values.append({
       spreadsheetId: spreadsheetId(),
@@ -219,15 +223,87 @@ export async function editAnggota(
   return anggota;
 }
 
-/** Hapus baris milik `id` (shift cells up). */
-export async function hapusAnggota(tahun: string, id: string): Promise<void> {
-  const err = await cekHeader(tahun);
-  if (err) throw new SheetError(err, 422);
-  const ditemukan = await cariByid(tahun, id);
-  if (!ditemukan) throw new SheetError("Data tidak ditemukan", 404);
-  const meta = await client().spreadsheets.get({ spreadsheetId: spreadsheetId() });
-  const sheetId = meta.data.sheets?.find((s) => s.properties?.title === tahun)?.properties?.sheetId;
-  if (sheetId === undefined) throw new SheetError(`Sheet "${tahun}" tidak ditemukan`, 404);
+/** Sheet bantu: arsip data terhapus dan catatan aktivitas. */
+export const SHEET_TERHAPUS = "Terhapus";
+export const SHEET_LOG = "Log";
+export const HEADER_TERHAPUS = ["Waktu", "Oleh", "Tahun", ...KOLOM];
+export const HEADER_LOG = ["Waktu", "Oleh", "Aksi", "Tahun", "ID", "Keterangan"];
+
+/** Waktu Indonesia Barat, format `YYYY-MM-DD HH:mm`. */
+function waktuJakarta(): string {
+  const p = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Jakarta",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).formatToParts(new Date());
+  const g = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  return `${g("year")}-${g("month")}-${g("day")} ${g("hour")}:${g("minute")}`;
+}
+
+// shortcut: validasi header sheet bantu hanya sekali per proses. Kalau header
+// diubah manual saat server hidup, baru ketahuan setelah restart.
+const sheetSiap = new Set<string>();
+
+/** Pastikan sheet bantu ada dengan header benar. Tidak menulis bila header salah. */
+async function pastikanSheet(title: string, header: string[]): Promise<void> {
+  if (sheetSiap.has(title)) return;
+  const meta = await retry(() =>
+    client().spreadsheets.get({ spreadsheetId: spreadsheetId(), fields: "sheets.properties.title" })
+  );
+  const ada = (meta.data.sheets || []).some((s) => s.properties?.title === title);
+
+  let perluHeader = !ada;
+  if (ada) {
+    const res = await retry(() =>
+      client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${title}!1:1` })
+    );
+    const cur = (res.data.values?.[0] || []).map((v) => String(v).trim());
+    if (cur.length === 0) perluHeader = true;
+    else if (header.some((k, i) => cur[i] !== k)) {
+      throw new SheetError(`Sheet "${title}" judul kolomnya tidak sesuai format.`, 422);
+    }
+  }
+
+  if (!ada) {
+    try {
+      await retry(() =>
+        client().spreadsheets.batchUpdate({
+          spreadsheetId: spreadsheetId(),
+          requestBody: { requests: [{ addSheet: { properties: { title } } }] },
+        })
+      );
+    } catch {
+      // Sudah dibuat proses lain; lanjut isi header.
+    }
+  }
+  if (perluHeader) {
+    await retry(() =>
+      client().spreadsheets.values.update({
+        spreadsheetId: spreadsheetId(),
+        range: `${title}!A1`,
+        valueInputOption: "RAW",
+        requestBody: { values: [header] },
+      })
+    );
+  }
+  sheetSiap.add(title);
+}
+
+async function sheetIdDari(title: string): Promise<number> {
+  const meta = await retry(() =>
+    client().spreadsheets.get({ spreadsheetId: spreadsheetId(), fields: "sheets.properties(sheetId,title)" })
+  );
+  const id = meta.data.sheets?.find((s) => s.properties?.title === title)?.properties?.sheetId;
+  if (id === undefined || id === null) throw new SheetError(`Sheet "${title}" tidak ditemukan`, 404);
+  return id;
+}
+
+async function hapusBaris(title: string, nomorBaris: number): Promise<void> {
+  const sheetId = await sheetIdDari(title);
   await retry(() =>
     client().spreadsheets.batchUpdate({
       spreadsheetId: spreadsheetId(),
@@ -235,16 +311,151 @@ export async function hapusAnggota(tahun: string, id: string): Promise<void> {
         requests: [
           {
             deleteDimension: {
-              range: {
-                sheetId,
-                dimension: "ROWS",
-                startIndex: ditemukan.nomorBaris - 1,
-                endIndex: ditemukan.nomorBaris,
-              },
+              range: { sheetId, dimension: "ROWS", startIndex: nomorBaris - 1, endIndex: nomorBaris },
             },
           },
         ],
       },
     })
   );
+}
+
+/** Catat aktivitas ke sheet Log. Kegagalan log tidak menggagalkan aksi utama. */
+export async function catatLog(
+  oleh: string,
+  aksi: string,
+  tahun = "",
+  id = "",
+  keterangan = ""
+): Promise<void> {
+  try {
+    await pastikanSheet(SHEET_LOG, HEADER_LOG);
+    await retry(() =>
+      client().spreadsheets.values.append({
+        spreadsheetId: spreadsheetId(),
+        range: `${SHEET_LOG}!A:F`,
+        valueInputOption: "RAW",
+        insertDataOption: "INSERT_ROWS",
+        requestBody: { values: [[waktuJakarta(), oleh, aksi, tahun, id, keterangan]] },
+      })
+    );
+  } catch (e) {
+    console.error("catatLog gagal:", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Hapus baris milik `id`: salin ke sheet Terhapus dulu, baru hapus dari sheet tahun. */
+export async function hapusAnggota(tahun: string, id: string, oleh: string): Promise<void> {
+  const err = await cekHeader(tahun);
+  if (err) throw new SheetError(err, 422);
+  const ditemukan = await cariByid(tahun, id);
+  if (!ditemukan) throw new SheetError("Data tidak ditemukan", 404);
+
+  await pastikanSheet(SHEET_TERHAPUS, HEADER_TERHAPUS);
+  await retry(() =>
+    client().spreadsheets.values.append({
+      spreadsheetId: spreadsheetId(),
+      range: `${SHEET_TERHAPUS}!A:S`,
+      valueInputOption: "RAW",
+      insertDataOption: "INSERT_ROWS",
+      requestBody: {
+        values: [[waktuJakarta(), oleh, tahun, ...anggotaKeBaris(ditemukan.anggota)]],
+      },
+    })
+  );
+  await hapusBaris(tahun, ditemukan.nomorBaris);
+  await catatLog(oleh, "hapus", tahun, id, ditemukan.anggota["Nama Lengkap"]);
+}
+
+export type BarisTerhapus = {
+  nomorBaris: number;
+  waktu: string;
+  oleh: string;
+  tahun: string;
+  anggota: Anggota;
+};
+
+/** Daftar data terhapus (terbaru di atas). */
+export async function daftarTerhapus(): Promise<BarisTerhapus[]> {
+  await pastikanSheet(SHEET_TERHAPUS, HEADER_TERHAPUS);
+  const res = await retry(() =>
+    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${SHEET_TERHAPUS}!A2:S` })
+  );
+  const out: BarisTerhapus[] = [];
+  (res.data.values || []).forEach((baris, idx) => {
+    if (baris.every((c) => String(c).trim() === "")) return;
+    out.push({
+      nomorBaris: idx + 2,
+      waktu: String(baris[0] ?? "").trim(),
+      oleh: String(baris[1] ?? "").trim(),
+      tahun: String(baris[2] ?? "").trim(),
+      anggota: barisKeAnggota(baris.slice(3)),
+    });
+  });
+  return out.reverse();
+}
+
+/**
+ * Pulihkan satu baris dari sheet Terhapus ke sheet tahunnya.
+ * `id` dari klien dipakai untuk memastikan baris belum bergeser.
+ */
+export async function pulihkanTerhapus(
+  nomorBaris: number,
+  id: string,
+  oleh: string
+): Promise<{ tahun: string; ID: string }> {
+  if (!Number.isInteger(nomorBaris) || nomorBaris < 2) throw new SheetError("Baris tidak valid", 400);
+  await pastikanSheet(SHEET_TERHAPUS, HEADER_TERHAPUS);
+  const res = await retry(() =>
+    client().spreadsheets.values.get({
+      spreadsheetId: spreadsheetId(),
+      range: `${SHEET_TERHAPUS}!A${nomorBaris}:S${nomorBaris}`,
+    })
+  );
+  const baris = res.data.values?.[0];
+  if (!baris || baris.every((c) => String(c).trim() === "")) throw new SheetError("Baris tidak ditemukan", 404);
+
+  const tahun = String(baris[2] ?? "").trim();
+  if (!tahunSchema.safeParse(tahun).success) throw new SheetError("Tahun pada baris tidak valid", 400);
+  const anggota = barisKeAnggota(baris.slice(3));
+  if (anggota.ID !== id) throw new SheetError("Baris sudah berubah. Muat ulang.", 409);
+
+  const err = await cekHeader(tahun);
+  if (err) throw new SheetError(err, 422);
+
+  // Pakai ID lama bila masih sah dan belum dipakai; kalau tidak, buat baru.
+  let idPakai = id;
+  if (!idSchema.safeParse(idPakai).success || (await cariByid(tahun, idPakai))) {
+    idPakai = buatId(tahun);
+  }
+  const { ID: _abaikan, ...input } = anggota;
+  void _abaikan;
+  await tambahAnggota(tahun, input, idPakai);
+
+  await hapusBaris(SHEET_TERHAPUS, nomorBaris);
+  await catatLog(oleh, "pulihkan", tahun, idPakai, anggota["Nama Lengkap"]);
+  return { tahun, ID: idPakai };
+}
+
+export type BarisLog = { waktu: string; oleh: string; aksi: string; tahun: string; id: string; keterangan: string };
+
+/** Daftar aktivitas (terbaru di atas). */
+export async function daftarLog(): Promise<BarisLog[]> {
+  await pastikanSheet(SHEET_LOG, HEADER_LOG);
+  const res = await retry(() =>
+    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${SHEET_LOG}!A2:F` })
+  );
+  const out: BarisLog[] = [];
+  (res.data.values || []).forEach((baris) => {
+    if (baris.every((c) => String(c).trim() === "")) return;
+    out.push({
+      waktu: String(baris[0] ?? "").trim(),
+      oleh: String(baris[1] ?? "").trim(),
+      aksi: String(baris[2] ?? "").trim(),
+      tahun: String(baris[3] ?? "").trim(),
+      id: String(baris[4] ?? "").trim(),
+      keterangan: String(baris[5] ?? "").trim(),
+    });
+  });
+  return out.reverse();
 }
