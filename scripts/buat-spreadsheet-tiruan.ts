@@ -50,10 +50,6 @@ async function main() {
   }
   await sheets.spreadsheets.batchUpdate({ spreadsheetId: id, requestBody: { requests } });
 
-  const data = [
-    { range: "2007!A1", values: [KOLOM, ...dataFiktif("2007")] },
-  ];
-  // valueRange per sheet
   const vr = [];
   for (let th = 2007; th <= 2026; th++) {
     vr.push({
