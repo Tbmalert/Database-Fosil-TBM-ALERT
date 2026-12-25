@@ -36,7 +36,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ tahun: 
   }
   try {
     const hasil = await tambahAnggota(tahun, p.data);
-    await catatLog(s.email, "tambah", tahun, hasil.ID, hasil["Nama Lengkap"]);
+    await catatLog(s.email, "tambah", "data", tahun, hasil.ID, hasil["Nama Lengkap"]);
     return Response.json(hasil, { status: 201 });
   } catch (e) {
     const status = e instanceof SheetError ? e.status : 500;

@@ -45,6 +45,15 @@ Next.js (App Router, TypeScript), Tailwind + shadcn/ui, Firebase Auth + Admin SD
 | DELETE | `/api/data/[tahun]/[id]` | Admin ke atas |
 | GET | `/api/ekspor` | Admin ke atas |
 | GET, POST, PATCH | `/api/akun` | Super admin |
+| POST, DELETE | `/api/session` | Publik (login) |
+| POST | `/api/keluar` | Semua peran (logout) |
+
+## Log aktivitas
+- Sheet `Log` baris 1: `Waktu | Oleh | Jenis | Aksi | Tahun | ID | Keterangan`.
+- `Jenis` = `data` (tambah/edit/hapus/pulihkan) atau `akses` (login/login-gagal/login-ditolak/logout).
+- Halaman `/log` (super admin) punya tab Semua / Data / Akses via query `?jenis=`.
+- Login sukses/gagal/ditolak dicatat di `/api/session`; logout dicatat di `/api/keluar`.
+- Baris lama (format 6 kolom tanpa `Jenis`) tetap tampil, jenisnya dianggap `data`.
 
 ## 6. Aturan akses ke Sheets
 - Baca banyak sheet sekaligus dengan `values.batchGet`.

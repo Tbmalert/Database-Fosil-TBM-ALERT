@@ -2,11 +2,23 @@ import { wajibSesi } from "@/lib/auth";
 import { bolehKelolaAkun } from "@/lib/roles";
 import { daftarLog, SheetError } from "@/lib/sheets";
 
-export default async function Log() {
+const TAB = ["semua", "data", "akses"] as const;
+type Tab = (typeof TAB)[number];
+
+export default async function Log({
+  searchParams,
+}: {
+  searchParams: Promise<{ jenis?: string }>;
+}) {
   const sesi = await wajibSesi();
   if (!bolehKelolaAkun(sesi.peran)) {
     return <p className="text-sm text-muted-foreground">Halaman ini hanya untuk super admin.</p>;
   }
+
+  const { jenis: jenisParam } = await searchParams;
+  const jenis: Tab = (TAB as readonly string[]).includes(jenisParam ?? "")
+    ? (jenisParam as Tab)
+    : "semua";
 
   let list;
   try {
@@ -15,20 +27,50 @@ export default async function Log() {
     const pesan = e instanceof SheetError ? e.message : "Data gagal dimuat";
     return <p className="text-sm text-destructive">{pesan}</p>;
   }
+  const tersaring = jenis === "semua" ? list : list.filter((l) => l.jenis === jenis);
 
   return (
     <div className="max-w-3xl">
       <h1 className="text-2xl font-semibold">Log aktivitas</h1>
-      <p className="mt-1 text-sm text-muted-foreground angka">{list.length} catatan terakhir</p>
+      <p className="mt-1 text-sm text-muted-foreground angka">
+        {tersaring.length} catatan terakhir
+      </p>
 
-      {list.length === 0 ? (
+      <nav className="mt-3 flex gap-1 rounded-md border p-1 w-fit">
+        {TAB.map((t) => (
+          <a
+            key={t}
+            href={t === "semua" ? "/log" : `/log?jenis=${t}`}
+            className={
+              "rounded px-3 py-1.5 text-sm capitalize " +
+              (jenis === t ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground hover:bg-muted")
+            }
+          >
+            {t}
+          </a>
+        ))}
+      </nav>
+
+      {tersaring.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>
       ) : (
         <ul className="mt-3 divide-y rounded-md border">
-          {list.map((l, i) => (
+          {tersaring.map((l, i) => (
             <li key={`${l.waktu}-${l.id}-${i}`} className="px-4 py-3">
               <div className="flex items-baseline justify-between gap-3">
-                <p className="font-semibold capitalize">{l.aksi}</p>
+                <p className="font-semibold capitalize">
+                  <span
+                    className={
+                      "mr-2 rounded px-1.5 py-0.5 text-xs " +
+                      (l.jenis === "akses"
+                        ? "bg-blue-100 text-blue-800"
+                        : "bg-muted text-muted-foreground")
+                    }
+                  >
+                    {l.jenis || "data"}
+                  </span>
+                  {l.aksi}
+                </p>
                 <p className="angka shrink-0 text-xs text-muted-foreground">{l.waktu}</p>
               </div>
               <p className="mt-0.5 truncate text-sm">

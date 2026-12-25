@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { adminAuth } from "@/lib/firebase-admin";
 import { peranDariClaims } from "@/lib/roles";
 import { COOKIE, SESI_HARI } from "@/lib/auth";
+import { catatLog } from "@/lib/sheets";
 
 /**
  * POST /api/session  → tukar ID token Firebase dengan cookie sesi.
@@ -10,6 +11,7 @@ import { COOKIE, SESI_HARI } from "@/lib/auth";
 export async function POST(req: Request) {
   const body = await req.json().catch(() => null);
   const idToken = body?.idToken;
+  const login = typeof body?.login === "string" ? body.login.trim() : "";
   if (typeof idToken !== "string" || !idToken) {
     return Response.json({ pesan: "idToken wajib" }, { status: 400 });
   }
@@ -17,6 +19,7 @@ export async function POST(req: Request) {
     const d = await adminAuth().verifyIdToken(idToken, true);
     const peran = peranDariClaims(d);
     if (!peran) {
+      await catatLog(d.email || login || "?", "login-ditolak", "akses", "", "", "Akun belum punya peran");
       return Response.json({ pesan: "Akun ini belum punya peran. Hubungi super admin." }, { status: 403 });
     }
     const cookieSesi = await adminAuth().createSessionCookie(idToken, {
@@ -29,8 +32,10 @@ export async function POST(req: Request) {
       path: "/",
       maxAge: SESI_HARI * 24 * 60 * 60,
     });
+    await catatLog(d.email || login || "?", "login", "akses");
     return Response.json({ peran, email: d.email ?? "" });
   } catch {
+    await catatLog(login || "?", "login-gagal", "akses", "", "", "Username atau password salah");
     return Response.json({ pesan: "Token tidak valid" }, { status: 401 });
   }
 }

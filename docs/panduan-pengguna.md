@@ -37,7 +37,9 @@ Kalau muncul **"Data ini sudah diubah orang lain. Muat ulang."** berarti orang l
 Data dipindah ke sheet **Terhapus** di spreadsheet. Salah hapus? Buka menu **Terhapus** → klik **Pulihkan** pada baris itu; data kembali ke tahun asalnya.
 
 ## Log aktivitas (super admin)
-Menu **Log** mencatat siapa menambah, mengubah, menghapus, atau memulihkan data, beserta waktu dan nama orangnya.
+Menu **Log** mencatat dua jenis aktivitas, dipisah dengan tab **Semua / Data / Akses**:
+- **Data**: siapa menambah, mengubah, menghapus, atau memulihkan data, beserta waktu dan nama orangnya.
+- **Akses**: siapa login, login gagal (misalnya password salah, bisa dipakai mendeteksi coba-coba), dan logout.
 
 ## Ekspor (admin)
 Di halaman tahun, klik **Ekspor** untuk mengunduh CSV. Buka dengan Google Sheets agar angka 0 di depan nomor HP tetap utuh.

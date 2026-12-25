@@ -28,7 +28,7 @@ export function FormLogin() {
       const res = await fetch("/api/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ idToken }),
+        body: JSON.stringify({ idToken, login: username }),
       });
       if (!res.ok) {
         const j = await res.json().catch(() => ({}));

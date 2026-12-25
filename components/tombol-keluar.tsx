@@ -12,7 +12,7 @@ export function TombolKeluar({ gelap = false }: { gelap?: boolean }) {
       size="sm"
       className={cn(gelap && "text-white/80 hover:bg-white/10 hover:text-white")}
       onClick={async () => {
-        await fetch("/api/session", { method: "DELETE" });
+        await fetch("/api/keluar", { method: "POST" });
         router.replace("/login");
         router.refresh();
       }}

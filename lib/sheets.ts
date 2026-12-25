@@ -227,7 +227,11 @@ export async function editAnggota(
 export const SHEET_TERHAPUS = "Terhapus";
 export const SHEET_LOG = "Log";
 export const HEADER_TERHAPUS = ["Waktu", "Oleh", "Tahun", ...KOLOM];
-export const HEADER_LOG = ["Waktu", "Oleh", "Aksi", "Tahun", "ID", "Keterangan"];
+export const HEADER_LOG = ["Waktu", "Oleh", "Jenis", "Aksi", "Tahun", "ID", "Keterangan"];
+
+/** Jenis log: data (tambah/edit/hapus/pulihkan) vs akses (login/logout). */
+export const JENIS_LOG = ["data", "akses"] as const;
+export type JenisLog = (typeof JENIS_LOG)[number];
 
 /** Waktu Indonesia Barat, format `YYYY-MM-DD HH:mm`. */
 function waktuJakarta(): string {
@@ -324,6 +328,7 @@ async function hapusBaris(title: string, nomorBaris: number): Promise<void> {
 export async function catatLog(
   oleh: string,
   aksi: string,
+  jenis: JenisLog = "data",
   tahun = "",
   id = "",
   keterangan = ""
@@ -333,10 +338,10 @@ export async function catatLog(
     await retry(() =>
       client().spreadsheets.values.append({
         spreadsheetId: spreadsheetId(),
-        range: `${SHEET_LOG}!A:F`,
+        range: `${SHEET_LOG}!A:G`,
         valueInputOption: "RAW",
         insertDataOption: "INSERT_ROWS",
-        requestBody: { values: [[waktuJakarta(), oleh, aksi, tahun, id, keterangan]] },
+        requestBody: { values: [[waktuJakarta(), oleh, jenis, aksi, tahun, id, keterangan]] },
       })
     );
   } catch (e) {
@@ -364,7 +369,7 @@ export async function hapusAnggota(tahun: string, id: string, oleh: string): Pro
     })
   );
   await hapusBaris(tahun, ditemukan.nomorBaris);
-  await catatLog(oleh, "hapus", tahun, id, ditemukan.anggota["Nama Lengkap"]);
+  await catatLog(oleh, "hapus", "data", tahun, id, ditemukan.anggota["Nama Lengkap"]);
 }
 
 export type BarisTerhapus = {
@@ -433,17 +438,25 @@ export async function pulihkanTerhapus(
   await tambahAnggota(tahun, input, idPakai);
 
   await hapusBaris(SHEET_TERHAPUS, nomorBaris);
-  await catatLog(oleh, "pulihkan", tahun, idPakai, anggota["Nama Lengkap"]);
+  await catatLog(oleh, "pulihkan", "data", tahun, idPakai, anggota["Nama Lengkap"]);
   return { tahun, ID: idPakai };
 }
 
-export type BarisLog = { waktu: string; oleh: string; aksi: string; tahun: string; id: string; keterangan: string };
+export type BarisLog = {
+  waktu: string;
+  oleh: string;
+  jenis: string;
+  aksi: string;
+  tahun: string;
+  id: string;
+  keterangan: string;
+};
 
 /** Daftar aktivitas (terbaru di atas). */
 export async function daftarLog(): Promise<BarisLog[]> {
   await pastikanSheet(SHEET_LOG, HEADER_LOG);
   const res = await retry(() =>
-    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${SHEET_LOG}!A2:F` })
+    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${SHEET_LOG}!A2:G` })
   );
   const out: BarisLog[] = [];
   (res.data.values || []).forEach((baris) => {
@@ -451,10 +464,11 @@ export async function daftarLog(): Promise<BarisLog[]> {
     out.push({
       waktu: String(baris[0] ?? "").trim(),
       oleh: String(baris[1] ?? "").trim(),
-      aksi: String(baris[2] ?? "").trim(),
-      tahun: String(baris[3] ?? "").trim(),
-      id: String(baris[4] ?? "").trim(),
-      keterangan: String(baris[5] ?? "").trim(),
+      jenis: String(baris[2] ?? "").trim(),
+      aksi: String(baris[3] ?? "").trim(),
+      tahun: String(baris[4] ?? "").trim(),
+      id: String(baris[5] ?? "").trim(),
+      keterangan: String(baris[6] ?? "").trim(),
     });
   });
   return out.reverse();
