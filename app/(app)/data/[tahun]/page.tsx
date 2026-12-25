@@ -7,6 +7,7 @@ import { saringUrut, URUTAN, type Urutan } from "@/lib/data";
 import { tahunSchema } from "@/lib/schema";
 import { cn } from "@/lib/utils";
 import { tautanWa } from "@/lib/hp";
+import { TombolCetak } from "@/components/tombol-cetak";
 
 export default async function DaftarData({
   params,
@@ -54,7 +55,9 @@ export default async function DaftarData({
 
   return (
     <div className="max-w-3xl">
-      <form className="flex gap-2" action={`/data/${tahun}`}>
+      <h1 className="text-2xl font-semibold">Data {tahun}</h1>
+
+      <form className="mt-4 flex gap-2 print:hidden" action={`/data/${tahun}`}>
         <input
           name="q"
           defaultValue={q}
@@ -71,7 +74,7 @@ export default async function DaftarData({
         </button>
       </form>
 
-      <div className="mt-3 flex gap-1 overflow-x-auto pb-1">
+      <div className="mt-3 flex gap-1 overflow-x-auto pb-1 print:hidden">
         {tahunList.map((t) => (
           <Link
             key={t}
@@ -88,12 +91,13 @@ export default async function DaftarData({
         ))}
       </div>
 
-      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
         <p className="angka text-sm text-muted-foreground">
           {list.length} orang{q ? ` untuk “${q}”` : ""}
           {tanpaHp ? " tanpa No HP" : ""}
         </p>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 print:hidden">
+          <TombolCetak />
           <Link href="/cari" className="tautan text-sm">
             Cari semua tahun
           </Link>
@@ -130,7 +134,7 @@ export default async function DaftarData({
           {list.map((a) => {
             const wa = tautanWa(a["Nomor HP"]);
             return (
-              <li key={a.ID} className="flex items-center gap-2 pr-4 hover:bg-secondary">
+              <li key={a.ID} className="flex items-center gap-2 pr-4 hover:bg-secondary print:break-inside-avoid print:pr-0">
                 <Link
                   href={`/data/${tahun}/${a.ID}`}
                   className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3"
@@ -155,7 +159,7 @@ export default async function DaftarData({
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={`WhatsApp ${a["Nama Lengkap"]}`}
-                    className="tautan shrink-0 text-sm font-semibold"
+                    className="tautan shrink-0 text-sm font-semibold print:hidden"
                   >
                     WA
                   </a>

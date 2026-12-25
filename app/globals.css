@@ -52,3 +52,19 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+@media print {
+  body {
+    background: #fff;
+    font-size: 12pt;
+  }
+  /* Daftar dicetak rapi: tautan jadi teks hitam, baris tidak terpotong. */
+  .tautan {
+    color: #000;
+    text-decoration: none;
+  }
+  ul,
+  li {
+    break-inside: avoid;
+  }
+}

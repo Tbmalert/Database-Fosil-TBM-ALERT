@@ -42,6 +42,9 @@ Menu **Log** mencatat siapa menambah, mengubah, menghapus, atau memulihkan data,
 ## Ekspor (admin)
 Di halaman tahun, klik **Ekspor** untuk mengunduh CSV. Buka dengan Google Sheets agar angka 0 di depan nomor HP tetap utuh.
 
+## Cetak daftar
+Di halaman tahun, klik **Cetak** (atau Ctrl+P). Yang tercetak hanya judul tahun dan daftar orangnya; menu dan kotak cari tidak ikut.
+
 ## Kelola akun (super admin)
 Halaman **Akun**:
 - **Buat akun**: isi username, password (minimal 8), pilih peran.

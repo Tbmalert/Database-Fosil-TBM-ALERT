@@ -4,6 +4,16 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Database Fosil TBM ALERT",
   description: "Database anggota TBM ALERT",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: ["/icon-192.png", "/icon-512.png"],
+    apple: "/apple-touch-icon.png",
+  },
+  appleWebApp: {
+    capable: true,
+    title: "Fosil ALERT",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {

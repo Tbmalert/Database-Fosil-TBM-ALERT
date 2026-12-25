@@ -111,6 +111,9 @@ Login memakai username (bukan email). Username dipetakan ke `<username>@alert.lo
 - Pendaftaran mandiri dimatikan di Firebase; akun hanya dibuat super admin.
 - Lupa password: super admin reset dari `/akun` (email internal tidak bisa menerima surat).
 
+## Pasang di HP (PWA)
+Buka alamat website di browser HP → menu browser → **Tambahkan ke layar utama**. Mode offline sengaja tidak diaktifkan agar data tidak tersimpan di perangkat.
+
 ## Backup bulanan
 
 Lihat `docs/backup-apps-script.gs` dan panduan pengguna. Menyalin spreadsheet ke folder Drive, menyimpan 12 salinan terakhir.

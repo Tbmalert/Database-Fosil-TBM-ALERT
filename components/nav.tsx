@@ -30,7 +30,7 @@ function menuUntuk(peran: Peran) {
 
 export function Header({ peran, email }: { peran: Peran; email: string }) {
   return (
-    <header className="sticky top-0 z-20 bg-black text-white">
+    <header className="sticky top-0 z-20 bg-black text-white print:hidden">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         <Link href="/" className="text-sm font-semibold tracking-tight">
           Database Fosil TBM ALERT
@@ -54,7 +54,7 @@ export function Nav({ peran }: { peran: Peran }) {
   return (
     <>
       {/* Desktop: sidebar */}
-      <aside className="hidden w-52 shrink-0 bg-black px-2 py-4 text-white md:block">
+      <aside className="hidden w-52 shrink-0 bg-black px-2 py-4 text-white md:block print:hidden">
         <nav className="space-y-0.5">
           {tampil.map((m) => (
             <Link
@@ -77,7 +77,7 @@ export function Nav({ peran }: { peran: Peran }) {
       </aside>
 
       {/* HP: navigasi bawah, bisa digeser bila banyak menu */}
-      <nav className="fixed inset-x-0 bottom-0 z-20 flex overflow-x-auto bg-black text-white md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-20 flex overflow-x-auto bg-black text-white md:hidden print:hidden">
         {tampil.map((m) => (
           <Link
             key={m.href}
