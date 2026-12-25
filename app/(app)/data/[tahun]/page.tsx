@@ -84,6 +84,9 @@ export default async function DaftarData({
           {list.length} orang{q ? ` untuk “${q}”` : ""}
         </p>
         <div className="flex items-center gap-3">
+          <Link href="/cari" className="tautan text-sm">
+            Cari semua tahun
+          </Link>
           {bolehTulis(sesi.peran) && (
             <a href={`/api/ekspor?tahun=${tahun}`} className="tautan text-sm">
               Ekspor

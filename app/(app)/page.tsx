@@ -12,6 +12,20 @@ export default async function Dashboard() {
         {total} anggota · {r.length} tahun
       </p>
 
+      <form className="mt-5 flex gap-2" action="/cari">
+        <input
+          name="q"
+          placeholder="Cari nama di semua tahun…"
+          className="h-11 flex-1 rounded-md border border-input bg-card px-3 text-base"
+        />
+        <button
+          type="submit"
+          className="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
+        >
+          Cari
+        </button>
+      </form>
+
       <h2 className="mt-6 text-sm font-semibold">Per tahun</h2>
       <ul className="mt-2 divide-y rounded-md border">
         {r.map((x) => (
