@@ -95,23 +95,40 @@ export async function bacaTahun(tahun: string): Promise<Anggota[]> {
   const res = await retry(() =>
     client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A2:P` })
   );
+  return lengkapiId(tahun, res.data.values || []);
+}
+
+/**
+ * Ubah baris mentah menjadi Anggota. Baris tanpa ID diberi ID lalu
+ * ditulis balik ke sheet (sekali), supaya tautan detail tidak berubah-ubah.
+ */
+async function lengkapiId(tahun: string, barisList: unknown[][]): Promise<Anggota[]> {
   const out: Anggota[] = [];
-  let i = 2;
-  for (const baris of res.data.values || []) {
-    if (baris.every((c) => String(c).trim() === "")) { i++; continue; }
-    let a = barisKeAnggota(baris);
-    if (!a) { i++; continue; }
+  const perluId: { nomorBaris: number; id: string }[] = [];
+  barisList.forEach((baris, idx) => {
+    if (baris.every((c) => String(c).trim() === "")) return;
+    const a = barisKeAnggota(baris);
     if (!a.ID) {
-      // Baris tanpa ID (diketik manual) diberi ID otomatis, tapi tidak ditulis balik di sini.
-      a = { ...a, ID: buatId(tahun) };
+      a.ID = buatId(tahun);
+      perluId.push({ nomorBaris: idx + 2, id: a.ID });
     }
     out.push(a);
-    i++;
+  });
+  if (perluId.length > 0) {
+    await retry(() =>
+      client().spreadsheets.values.batchUpdate({
+        spreadsheetId: spreadsheetId(),
+        requestBody: {
+          valueInputOption: "RAW",
+          data: perluId.map((p) => ({ range: `${tahun}!A${p.nomorBaris}`, values: [[p.id]] })),
+        },
+      })
+    );
   }
   return out;
 }
 
-/** Baca banyak tahun sekaligus dengan batchGet. */
+/** Baca banyak tahun sekaligus dengan batchGet. (Tidak menulis ID otomatis.) */
 export async function bacaBanyakTahun(tahunList: string[]): Promise<Map<string, Anggota[]>> {
   const out = new Map<string, Anggota[]>();
   if (tahunList.length === 0) return out;
@@ -123,26 +140,29 @@ export async function bacaBanyakTahun(tahunList: string[]): Promise<Map<string, 
     const list: Anggota[] = [];
     for (const baris of vr.values || []) {
       if (baris.every((c) => String(c).trim() === "")) continue;
-      const a = barisKeAnggota(baris);
-      if (a) list.push({ ...a, ID: a.ID || buatId(tahunList[idx]) });
+      list.push(barisKeAnggota(baris));
     }
     out.set(tahunList[idx], list);
   });
   return out;
 }
 
-/** Cari satu anggota berdasarkan ID tepat. Kembalikan {anggota, nomorBaris}. */
+/** Cari satu anggota berdasarkan ID tepat, dari baris mentah (nomor baris akurat). */
 export async function cariByid(
   tahun: string,
   id: string
 ): Promise<{ anggota: Anggota; nomorBaris: number } | null> {
   const p = idSchema.safeParse(id);
   if (!p.success) throw new SheetError("Format ID tidak valid", 400);
-  const semua = await bacaTahun(tahun);
-  for (let i = 0; i < semua.length; i++) {
-    if (semua[i].ID === id) {
-      // nomorBaris = posisi di array + 2 (header di baris 1, data mulai baris 2)
-      return { anggota: semua[i], nomorBaris: i + 2 };
+  const err = await cekHeader(tahun);
+  if (err) throw new SheetError(err, 422);
+  const res = await retry(() =>
+    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A2:P` })
+  );
+  const barisList = res.data.values || [];
+  for (let idx = 0; idx < barisList.length; idx++) {
+    if (String(barisList[idx][0] ?? "").trim() === id) {
+      return { anggota: barisKeAnggota(barisList[idx]), nomorBaris: idx + 2 };
     }
   }
   return null;

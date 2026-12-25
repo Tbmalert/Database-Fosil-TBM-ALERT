@@ -96,13 +96,18 @@ export function anggotaKeBaris(a: Anggota): (string | number)[] {
   });
 }
 
-/** Baca baris sheet (array) menjadi objek Anggota; ID kosong diberi null. */
-export function barisKeAnggota(baris: unknown[]): Anggota | null {
+/**
+ * Baca baris sheet menjadi objek Anggota.
+ * Tidak pernah membuang data: nilai apa adanya, hanya jenis kelamin dirapikan.
+ * Validasi ketat hanya untuk data yang ditulis dari form.
+ */
+export function barisKeAnggota(baris: unknown[]): Anggota {
   const obj: Record<string, string> = {};
   KOLOM.forEach((k, i) => {
     const v = baris[i];
     obj[k] = v === undefined || v === null ? "" : String(v).trim();
   });
-  const parsed = anggotaSchema.safeParse(obj);
-  return parsed.success ? parsed.data : null;
+  const jk = obj["Jenis Kelamin"].toLowerCase();
+  obj["Jenis Kelamin"] = jk.startsWith("l") ? "Laki Laki" : jk.startsWith("p") ? "Perempuan" : "";
+  return obj as unknown as Anggota;
 }
