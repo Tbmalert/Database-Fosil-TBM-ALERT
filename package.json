@@ -9,7 +9,9 @@
     "lint": "next lint",
     "uji:baca": "node --env-file=.env.local --import tsx scripts/uji-baca.ts",
     "uji:tulis": "node --env-file=.env.local --import tsx scripts/uji-tulis.ts",
-    "buat:tiruan": "node --env-file=.env.local --import tsx scripts/buat-spreadsheet-tiruan.ts"
+    "buat:tiruan": "node --env-file=.env.local --import tsx scripts/buat-spreadsheet-tiruan.ts",
+    "buat:superadmin": "node --env-file=.env.local --import tsx scripts/buat-superadmin.ts",
+    "uji:firebase": "node --env-file=.env.local --import tsx scripts/uji-firebase.ts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
