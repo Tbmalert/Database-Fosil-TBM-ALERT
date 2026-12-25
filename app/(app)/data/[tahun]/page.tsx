@@ -23,6 +23,7 @@ export default async function DaftarData({
   const q = typeof sp.q === "string" ? sp.q : "";
   const urutRaw = typeof sp.urut === "string" ? sp.urut : "nama";
   const urut = (URUTAN as readonly string[]).includes(urutRaw) ? (urutRaw as Urutan) : "nama";
+  const tanpaHp = sp.kosong === "hp" && bolehTulis(sesi.peran);
 
   const tahunList = await daftarTahun();
   if (!tahunList.includes(tahun)) notFound();
@@ -30,6 +31,7 @@ export default async function DaftarData({
   let list;
   try {
     list = saringUrut(await bacaTahun(tahun), q, urut);
+    if (tanpaHp) list = list.filter((a) => !a["Nomor HP"].trim());
   } catch (e) {
     const pesan = e instanceof SheetError ? e.message : "Data gagal dimuat";
     return (
@@ -45,6 +47,11 @@ export default async function DaftarData({
     );
   }
 
+  const qs = new URLSearchParams();
+  if (q) qs.set("q", q);
+  if (urut !== "nama") qs.set("urut", urut);
+  if (!tanpaHp) qs.set("kosong", "hp");
+
   return (
     <div className="max-w-3xl">
       <form className="flex gap-2" action={`/data/${tahun}`}>
@@ -55,6 +62,7 @@ export default async function DaftarData({
           className="h-11 flex-1 rounded-md border border-input bg-card px-3 text-base"
         />
         <input type="hidden" name="urut" value={urut} />
+        {tanpaHp && <input type="hidden" name="kosong" value="hp" />}
         <button
           type="submit"
           className="h-11 rounded-md bg-primary px-4 text-sm font-semibold text-primary-foreground"
@@ -83,11 +91,20 @@ export default async function DaftarData({
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
         <p className="angka text-sm text-muted-foreground">
           {list.length} orang{q ? ` untuk “${q}”` : ""}
+          {tanpaHp ? " tanpa No HP" : ""}
         </p>
         <div className="flex items-center gap-3">
           <Link href="/cari" className="tautan text-sm">
             Cari semua tahun
           </Link>
+          {bolehTulis(sesi.peran) && (
+            <Link
+              href={`/data/${tahun}?${qs.toString()}`}
+              className={tanpaHp ? "text-sm font-semibold" : "tautan text-sm"}
+            >
+              {tanpaHp ? "Tampilkan semua" : "Tanpa No HP"}
+            </Link>
+          )}
           {bolehTulis(sesi.peran) && (
             <a href={`/api/ekspor?tahun=${tahun}`} className="tautan text-sm">
               Ekspor
@@ -106,7 +123,7 @@ export default async function DaftarData({
 
       {list.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
-          {q ? "Nama tidak ditemukan." : "Belum ada data di tahun ini."}
+          {q ? "Nama tidak ditemukan." : tanpaHp ? "Semua data di tahun ini sudah punya No HP." : "Belum ada data di tahun ini."}
         </p>
       ) : (
         <ul className="mt-2 divide-y rounded-md border">
