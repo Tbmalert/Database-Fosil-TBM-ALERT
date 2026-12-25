@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* design.md: primer #1D4ED8, latar #F8FAFC, teks #0F172a, sekunder #475569,
+       bahaya #B91C1C, sukses #15803D */
+    --background: 220 33% 98%; /* #F8FAFC */
+    --foreground: 222 47% 11%; /* #0F172A */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 222 47% 11%;
+    --primary: 224 76% 48%; /* #1D4ED8 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 14% 96%;
+    --secondary-foreground: 215 16% 35%; /* #475569 */
+    --muted: 220 14% 96%;
+    --muted-foreground: 215 16% 35%;
+    --accent: 224 76% 95%;
+    --accent-foreground: 224 76% 35%;
+    --destructive: 0 72% 41%; /* #B91C1C */
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 13% 91%;
+    --input: 220 13% 91%;
+    --ring: 224 76% 48%;
+    --radius: 8px;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: Inter, system-ui, sans-serif;
+    font-size: 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
