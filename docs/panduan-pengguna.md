@@ -8,17 +8,19 @@
 Lupa password? Hubungi super admin. Password tidak bisa direset sendiri lewat email.
 
 ## Melihat data
-1. Di **Dashboard**, lihat total data dan jumlah per tahun.
-2. Klik tahun (misalnya **2022**) untuk melihat daftarnya.
-3. Ketik nama di kotak **Cari nama** lalu klik **Cari**.
+1. Di **Dashboard**, lihat total data, jumlah per tahun, dan **ulang tahun bulan ini**.
+2. Cari orang di **semua tahun** sekaligus: ketik nama di kotak cari, klik **Cari**. Hasil dikelompokkan per tahun.
+3. Untuk satu tahun: klik tahunnya (misalnya **2022**), lalu ketik nama di kotak **Cari nama**.
 4. Pilih urutan: **Nama A–Z**, **Nama Z–A**, atau **ID**.
-5. Di HP, data tampil sebagai kartu. Klik kartu untuk melihat detail lengkap.
-6. Di komputer, data tampil sebagai tabel. Klik nama untuk membuka detail.
+5. Klik nama untuk melihat detail lengkap.
+6. Tombol **WA** di tiap baris membuka WhatsApp nomor orang itu.
+7. Admin: tautan **Tanpa No HP** menyaring data yang belum punya nomor HP.
 
 ## Menambah data (admin)
 1. Buka tahun yang dituju → klik **Tambah**.
 2. Isi minimal **Nama Lengkap**. Kolom lain boleh kosong.
 3. Klik **Simpan**. Data langsung masuk ke sheet tahun itu.
+4. Bila nama yang sama sudah ada di tahun mana pun, muncul peringatan beserta daftarnya. Klik **Tetap simpan** bila memang orang berbeda, atau **Batal**.
 
 ID dibuat otomatis. Jangan mengubah ID di spreadsheet.
 
