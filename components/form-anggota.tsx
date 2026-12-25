@@ -27,8 +27,10 @@ export function FormAnggota({
   const [galat, setGalat] = useState<Record<string, string[] | undefined>>({});
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
+  const [duplikat, setDuplikat] = useState<{ tahun: string; ID: string; nama: string }[] | null>(null);
 
   function ubah(k: keyof AnggotaInput, v: string) {
+    setDuplikat(null);
     setNilai((n) => ({ ...n, [k]: v }));
   }
 
@@ -43,6 +45,15 @@ export function FormAnggota({
     setGalat({});
     setLoading(true);
     try {
+      if (!id && !duplikat) {
+        const r = await fetch(`/api/cek-nama?q=${encodeURIComponent(cek.data["Nama Lengkap"])}`);
+        const c = await r.json().catch(() => ({}));
+        if (c.hasil?.length) {
+          setDuplikat(c.hasil);
+          return;
+        }
+      }
+
       const res = await fetch(id ? `/api/data/${tahun}/${id}` : `/api/data/${tahun}`, {
         method: id ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
@@ -106,14 +117,40 @@ export function FormAnggota({
         </p>
       )}
 
-      <div className="flex gap-2 pt-2">
-        <Button type="submit" disabled={loading}>
-          {loading ? "Menyimpan…" : "Simpan"}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => router.back()}>
-          Batal
-        </Button>
-      </div>
+      {duplikat && (
+        <div className="rounded-md border p-4" role="alert">
+          <p className="font-semibold">Nama ini sudah ada:</p>
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {duplikat.map((d) => (
+              <li key={d.ID}>
+                <span className="angka">{d.tahun}</span> · {d.nama} <span className="angka text-muted-foreground">({d.ID})</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Pastikan ini orang yang berbeda sebelum menyimpan.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <Button type="submit" disabled={loading}>
+              Tetap simpan
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setDuplikat(null)}>
+              Batal
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {!duplikat && (
+        <div className="flex gap-2 pt-2">
+          <Button type="submit" disabled={loading}>
+            {loading ? "Menyimpan…" : id ? "Simpan perubahan" : "Simpan"}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => router.back()}>
+            Batal
+          </Button>
+        </div>
+      )}
     </form>
   );
 }
