@@ -1,5 +1,5 @@
 /**
- * Uji Firebase Admin: baca user, cek claim, buat akun admin+viewer palsu, lalu hapus.
+ * Uji Firebase Admin: baca user, cek claim, buat lalu hapus akun uji sementara.
  */
 import { adminAuth } from "../lib/firebase-admin";
 
@@ -9,16 +9,14 @@ async function main() {
   const sa = await auth.getUserByEmail("superadmin@alert.local");
   console.log("Superadmin ada. Claim:", sa.customClaims);
 
-  const admin = await auth.createUser({ email: "adminuji@alert.local", password: "RahasiaUji123" });
+  const admin = await auth.createUser({ email: "uji-admin@alert.local", password: "RahasiaUji123" });
   await auth.setCustomUserClaims(admin.uid, { peran: "admin" });
 
-  const viewer = await auth.createUser({ email: "vieweruji@alert.local", password: "RahasiaUji123" });
+  const viewer = await auth.createUser({ email: "uji-viewer@alert.local", password: "RahasiaUji123" });
   await auth.setCustomUserClaims(viewer.uid, { peran: "viewer" });
 
-  const token = await auth.createCustomToken(admin.uid);
-  const decoded = await auth.verifyIdToken(token).catch(() => null);
-  console.log("Custom token dibuat:", !!token, "| peran admin di claim:", admin.customClaims?.peran);
-  void decoded;
+  const diadmin = await auth.getUser(admin.uid);
+  console.log("Claim admin terbaca:", diadmin.customClaims?.peran);
 
   await auth.deleteUser(admin.uid);
   await auth.deleteUser(viewer.uid);

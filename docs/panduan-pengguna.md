@@ -1,0 +1,54 @@
+# Panduan Pengguna — Database Fosil TBM ALERT
+
+## Masuk
+1. Buka alamat website.
+2. Isi **username** (bukan email) dan password.
+3. Klik **Masuk**.
+
+Lupa password? Hubungi super admin. Password tidak bisa direset sendiri lewat email.
+
+## Melihat data
+1. Di **Dashboard**, lihat total data dan jumlah per tahun.
+2. Klik tahun (misalnya **2022**) untuk melihat daftarnya.
+3. Ketik nama di kotak **Cari nama** lalu klik **Cari**.
+4. Pilih urutan: **Nama A–Z**, **Nama Z–A**, atau **ID**.
+5. Di HP, data tampil sebagai kartu. Klik kartu untuk melihat detail lengkap.
+6. Di komputer, data tampil sebagai tabel. Klik nama untuk membuka detail.
+
+## Menambah data (admin)
+1. Buka tahun yang dituju → klik **Tambah**.
+2. Isi minimal **Nama Lengkap**. Kolom lain boleh kosong.
+3. Klik **Simpan**. Data langsung masuk ke sheet tahun itu.
+
+ID dibuat otomatis. Jangan mengubah ID di spreadsheet.
+
+## Mengubah data (admin)
+1. Buka detail orangnya → klik **Edit**.
+2. Ubah isian → **Simpan**.
+
+Kalau muncul **"Data ini sudah diubah orang lain. Muat ulang."** berarti orang lain menyimpan perubahan lebih dulu. Muat ulang halaman, lihat isi terbaru, lalu edit lagi.
+
+## Menghapus data (admin)
+1. Buka detail → klik **Hapus**.
+2. Periksa nama di dialog, lalu **Ya, hapus**.
+
+Data langsung hilang dari sheet dan **tidak bisa dikembalikan** dari web. Kalau salah hapus, ambil dari backup bulanan.
+
+## Ekspor (admin)
+Di halaman tahun, klik **Ekspor** untuk mengunduh CSV. Buka dengan Google Sheets agar angka 0 di depan nomor HP tetap utuh.
+
+## Kelola akun (super admin)
+Halaman **Akun**:
+- **Buat akun**: isi username, password (minimal 8), pilih peran.
+- **Ubah peran**: pilih dari daftar. Berlaku seketika; pengguna harus login ulang.
+- **Reset password**: klik, masukkan password baru. Pengguna harus login ulang.
+- **Nonaktifkan**: akun tidak bisa login. Klik **Aktifkan** untuk memulihkan.
+
+## Ganti password sendiri
+Buka **Profil** → isi password lama, password baru (minimal 8), ulangi → **Simpan password**. Kamu akan diminta login ulang.
+
+## Catatan penting
+- Perubahan langsung terjadi di spreadsheet. Jangan mengedit header (baris 1) sheet; web akan menolak menulis.
+- Menambah sheet tahun baru: duplikat sheet lama, ganti namanya jadi 4 digit (misalnya `2027`), kosongkan isinya. Tahun baru otomatis muncul di web.
+- Backup otomatis berjalan setiap tanggal 1 (disiapkan oleh pengelola). Minta super admin bila perlu memulihkan data.
+- Jangan bagikan password. Satu akun untuk satu orang.
