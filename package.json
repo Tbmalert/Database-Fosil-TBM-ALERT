@@ -12,7 +12,9 @@
     "buat:tiruan": "node --env-file=.env.local --import tsx scripts/buat-spreadsheet-tiruan.ts",
     "buat:superadmin": "node --env-file=.env.local --import tsx scripts/buat-superadmin.ts",
     "uji:firebase": "node --env-file=.env.local --import tsx scripts/uji-firebase.ts",
-    "isi:palsu": "node --env-file=.env.local --import tsx scripts/isi-palsu.ts"
+    "isi:palsu": "node --env-file=.env.local --import tsx scripts/isi-palsu.ts",
+    "hapus:sheet": "node --env-file=.env.local --import tsx scripts/hapus-sheet.ts",
+    "uji:tanpa-id": "node --env-file=.env.local --import tsx scripts/uji-tanpa-id.ts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",

@@ -4,6 +4,7 @@ import { wajibSesi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
 import { bacaTahun, SheetError } from "@/lib/sheets";
 import { tahunSchema, idSchema, KOLOM, type Anggota } from "@/lib/schema";
+import { TombolHapus } from "@/components/tombol-hapus";
 
 export default async function Detail({
   params,
@@ -37,12 +38,15 @@ export default async function Detail({
       </Link>
       <h1 className="mt-2 text-xl font-semibold">{anggota["Nama Lengkap"]}</h1>
       {bolehTulis(sesi.peran) && (
-        <Link
-          href={`/data/${tahun}/${id}/edit`}
-          className="mt-3 inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium hover:bg-secondary"
-        >
-          Edit
-        </Link>
+        <div className="mt-3 flex gap-2">
+          <Link
+            href={`/data/${tahun}/${id}/edit`}
+            className="inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium hover:bg-secondary"
+          >
+            Edit
+          </Link>
+          <TombolHapus tahun={tahun} id={id} nama={anggota["Nama Lengkap"]} />
+        </div>
       )}
       <dl className="mt-4 divide-y rounded-lg border bg-card">
         {KOLOM.filter((k) => k !== "Nama Lengkap").map((k) => (

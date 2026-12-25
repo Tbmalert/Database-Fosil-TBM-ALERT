@@ -26,7 +26,7 @@ export const KOLOM = [
 export type Kolom = (typeof KOLOM)[number];
 
 /** Zod: string apa pun (bisa kosong), dipangkas. */
-const teks = z.string().trim();
+const teks = z.string({ error: "Isian tidak valid" }).trim();
 const teksOpsional = teks.optional().default("");
 
 /** Tanggal bebas teks (sheet asli berisi "7 April 2003" dsb.), wajib ada jika diisi. */
