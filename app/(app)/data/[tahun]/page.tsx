@@ -52,12 +52,20 @@ export default async function DaftarData({
             Ganti tahun
           </Link>
           {bolehTulis(sesi.peran) && (
-            <Link
-              href={`/data/${tahun}/tambah`}
-              className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
-            >
-              Tambah
-            </Link>
+            <>
+              <a
+                href={`/api/ekspor?tahun=${tahun}`}
+                className="inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-medium hover:bg-secondary"
+              >
+                Ekspor
+              </a>
+              <Link
+                href={`/data/${tahun}/tambah`}
+                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground"
+              >
+                Tambah
+              </Link>
+            </>
           )}
         </div>
       </div>

@@ -1,0 +1,136 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import type { AkunRingkas } from "@/lib/akun";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
+  const router = useRouter();
+  const [pesan, setPesan] = useState("");
+  const [galat, setGalat] = useState("");
+  const [baru, setBaru] = useState({ username: "", password: "", peran: "admin" });
+
+  async function kirim(method: "POST" | "PATCH", body: unknown) {
+    setPesan("");
+    setGalat("");
+    const res = await fetch("/api/akun", {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      setGalat(j.pesan || "Gagal menyimpan");
+      return false;
+    }
+    setPesan(j.pesan || "Tersimpan.");
+    router.refresh();
+    return true;
+  }
+
+  async function buat(e: React.FormEvent) {
+    e.preventDefault();
+    if (await kirim("POST", baru)) setBaru({ username: "", password: "", peran: "admin" });
+  }
+
+  async function resetPassword(a: AkunRingkas) {
+    const pw = window.prompt(`Password baru untuk ${a.username} (minimal 8 karakter):`);
+    if (!pw) return;
+    await kirim("PATCH", { uid: a.uid, password: pw });
+  }
+
+  return (
+    <div className="space-y-6">
+      <form onSubmit={buat} className="max-w-lg space-y-3 rounded-lg border bg-card p-4">
+        <p className="font-medium">Buat akun baru</p>
+        <div className="space-y-1.5">
+          <Label htmlFor="username">Username</Label>
+          <Input
+            id="username"
+            value={baru.username}
+            onChange={(e) => setBaru({ ...baru, username: e.target.value })}
+            autoCapitalize="none"
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password (min. 8)</Label>
+          <Input
+            id="password"
+            type="text"
+            value={baru.password}
+            onChange={(e) => setBaru({ ...baru, password: e.target.value })}
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="peran">Peran</Label>
+          <select
+            id="peran"
+            value={baru.peran}
+            onChange={(e) => setBaru({ ...baru, peran: e.target.value })}
+            className="h-11 w-full rounded-md border border-input bg-card px-2"
+          >
+            <option value="admin">Admin</option>
+            <option value="viewer">Viewer</option>
+            <option value="superadmin">Super admin</option>
+          </select>
+        </div>
+        <Button type="submit">Buat akun</Button>
+      </form>
+
+      {galat && <p className="text-sm text-destructive">{galat}</p>}
+      {pesan && <p className="text-sm text-green-700">{pesan}</p>}
+
+      <div className="overflow-x-auto rounded-lg border bg-card">
+        <table className="w-full text-sm">
+          <thead className="bg-secondary text-left">
+            <tr>
+              <th className="px-3 py-2 font-medium">Username</th>
+              <th className="px-3 py-2 font-medium">Peran</th>
+              <th className="px-3 py-2 font-medium">Status</th>
+              <th className="px-3 py-2 font-medium">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            {awal.map((a) => (
+              <tr key={a.uid} className="border-t align-top">
+                <td className="px-3 py-2">{a.username}</td>
+                <td className="px-3 py-2">
+                  <select
+                    value={a.peran ?? ""}
+                    onChange={(e) => kirim("PATCH", { uid: a.uid, peran: e.target.value })}
+                    className="h-9 rounded-md border border-input bg-card px-2"
+                  >
+                    <option value="">— tanpa peran —</option>
+                    <option value="viewer">Viewer</option>
+                    <option value="admin">Admin</option>
+                    <option value="superadmin">Super admin</option>
+                  </select>
+                </td>
+                <td className="px-3 py-2">{a.nonaktif ? "Nonaktif" : "Aktif"}</td>
+                <td className="px-3 py-2">
+                  <div className="flex flex-wrap gap-2">
+                    <Button size="sm" variant="outline" onClick={() => resetPassword(a)}>
+                      Reset password
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={a.nonaktif ? "outline" : "destructive"}
+                      onClick={() => kirim("PATCH", { uid: a.uid, nonaktif: !a.nonaktif })}
+                    >
+                      {a.nonaktif ? "Aktifkan" : "Nonaktifkan"}
+                    </Button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}
