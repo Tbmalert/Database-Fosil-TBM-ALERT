@@ -2,6 +2,7 @@ import Link from "next/link";
 import { wajibSesi } from "@/lib/auth";
 import { daftarTahun, bacaBanyakTahun, SheetError } from "@/lib/sheets";
 import { cn } from "@/lib/utils";
+import { tautanWa } from "@/lib/hp";
 
 export default async function Cari({
   searchParams,
@@ -77,22 +78,38 @@ export default async function Cari({
             <section key={g.tahun} className="mt-4">
               <h2 className="angka text-sm font-semibold">{g.tahun}</h2>
               <ul className="mt-1 divide-y rounded-md border">
-                {g.anggota.map((a) => (
-                  <li key={a.ID}>
-                    <Link
-                      href={`/data/${g.tahun}/${a.ID}`}
-                      className={cn(
-                        "flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-secondary"
+                {g.anggota.map((a) => {
+                  const wa = tautanWa(a.hp);
+                  return (
+                    <li key={a.ID} className="flex items-center gap-2 pr-4 hover:bg-secondary">
+                      <Link
+                        href={`/data/${g.tahun}/${a.ID}`}
+                        className={cn(
+                          "flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3"
+                        )}
+                      >
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">{a.nama}</span>
+                          <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+                            {a.ket || "—"}
+                          </span>
+                        </span>
+                        <span className="angka shrink-0 text-sm text-muted-foreground">{a.hp}</span>
+                      </Link>
+                      {wa && (
+                        <a
+                          href={wa}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`WhatsApp ${a.nama}`}
+                          className="tautan shrink-0 text-sm font-semibold"
+                        >
+                          WA
+                        </a>
                       )}
-                    >
-                      <span className="min-w-0">
-                        <span className="block truncate font-semibold">{a.nama}</span>
-                        <span className="mt-0.5 block truncate text-sm text-muted-foreground">{a.ket || "—"}</span>
-                      </span>
-                      <span className="angka shrink-0 text-sm text-muted-foreground">{a.hp}</span>
-                    </Link>
-                  </li>
-                ))}
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}

@@ -6,6 +6,7 @@ import { bacaTahun, daftarTahun, SheetError } from "@/lib/sheets";
 import { saringUrut, URUTAN, type Urutan } from "@/lib/data";
 import { tahunSchema } from "@/lib/schema";
 import { cn } from "@/lib/utils";
+import { tautanWa } from "@/lib/hp";
 
 export default async function DaftarData({
   params,
@@ -109,28 +110,42 @@ export default async function DaftarData({
         </p>
       ) : (
         <ul className="mt-2 divide-y rounded-md border">
-          {list.map((a) => (
-            <li key={a.ID}>
-              <Link
-                href={`/data/${tahun}/${a.ID}`}
-                className="flex min-h-14 items-center justify-between gap-3 px-4 py-3 hover:bg-secondary"
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-semibold">
-                    {a["Nama Lengkap"]}
-                    {a["Nama Panggilan"] && (
-                      <span className="font-normal text-muted-foreground"> · {a["Nama Panggilan"]}</span>
-                    )}
+          {list.map((a) => {
+            const wa = tautanWa(a["Nomor HP"]);
+            return (
+              <li key={a.ID} className="flex items-center gap-2 pr-4 hover:bg-secondary">
+                <Link
+                  href={`/data/${tahun}/${a.ID}`}
+                  className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3"
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate font-semibold">
+                      {a["Nama Lengkap"]}
+                      {a["Nama Panggilan"] && (
+                        <span className="font-normal text-muted-foreground"> · {a["Nama Panggilan"]}</span>
+                      )}
+                    </span>
+                    <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+                      {[a["Homebase coas saat ini"], a["Divisi/Jabatan Terakhir"]].filter(Boolean).join(" · ") ||
+                        "—"}
+                    </span>
                   </span>
-                  <span className="mt-0.5 block truncate text-sm text-muted-foreground">
-                    {[a["Homebase coas saat ini"], a["Divisi/Jabatan Terakhir"]].filter(Boolean).join(" · ") ||
-                      "—"}
-                  </span>
-                </span>
-                <span className="angka shrink-0 text-sm text-muted-foreground">{a["Nomor HP"]}</span>
-              </Link>
-            </li>
-          ))}
+                  <span className="angka shrink-0 text-sm text-muted-foreground">{a["Nomor HP"]}</span>
+                </Link>
+                {wa && (
+                  <a
+                    href={wa}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`WhatsApp ${a["Nama Lengkap"]}`}
+                    className="tautan shrink-0 text-sm font-semibold"
+                  >
+                    WA
+                  </a>
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>
