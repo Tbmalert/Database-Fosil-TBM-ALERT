@@ -205,14 +205,12 @@ export async function hapusAnggota(tahun: string, id: string): Promise<void> {
   if (err) throw new SheetError(err, 422);
   const ditemukan = await cariByid(tahun, id);
   if (!ditemukan) throw new SheetError("Data tidak ditemukan", 404);
-  const sid = (await client().spreadsheets.get({ spreadsheetId: spreadsheetId() })).data.spreadsheetId;
-  const sheetMeta = (await client().spreadsheets.get({ spreadsheetId: spreadsheetId() })).data.sheets
-    ?.find((s) => s.properties?.title === tahun);
-  const sheetId = sheetMeta?.properties?.sheetId;
+  const meta = await client().spreadsheets.get({ spreadsheetId: spreadsheetId() });
+  const sheetId = meta.data.sheets?.find((s) => s.properties?.title === tahun)?.properties?.sheetId;
   if (sheetId === undefined) throw new SheetError(`Sheet "${tahun}" tidak ditemukan`, 404);
   await retry(() =>
     client().spreadsheets.batchUpdate({
-      spreadsheetId: spreadsheetId() || sid,
+      spreadsheetId: spreadsheetId(),
       requestBody: {
         requests: [
           {

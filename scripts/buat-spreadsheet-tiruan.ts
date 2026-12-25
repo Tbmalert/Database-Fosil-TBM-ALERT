@@ -72,8 +72,8 @@ async function main() {
     fs.writeFileSync("./oauth-token.json", JSON.stringify(tokens, null, 2));
     console.log("Token disimpan ke oauth-token.json (jangan commit).");
   }
-  const sheets = google.sheets({ version: "v4", auth: oauth });
-  const drive = google.drive({ version: "v3", auth: oauth });
+  const sheets = google.sheets({ version: "v4", auth: oauth as never });
+  const drive = google.drive({ version: "v3", auth: oauth as never });
 
   const meta = await drive.files.create({
     requestBody: { name: "DATABASE FOSIL TBM ALERT [TIRUAN]", mimeType: "application/vnd.google-apps.spreadsheet" },
@@ -96,18 +96,18 @@ async function main() {
   for (let th = 2007; th <= 2026; th++) {
     vr.push({
       range: `${th}!A1`,
-      values: [KOLOM, ...dataFiktif(String(th))],
+      values: [KOLOM.map(String), ...dataFiktif(String(th))],
     });
   }
-  await sheets.spreadsheets.values.batchUpdate({
-    spreadsheetId: id,
-    valueInputOption: "RAW",
-    requestBody: { data: vr },
-  });
+  await sheets.spreadsheets.values.batchUpdate(
+    {
+      spreadsheetId: id,
+      requestBody: { data: vr, valueInputOption: "RAW" },
+    }
+  );
 
-  // Buat spreadsheet tiruan + bagikan ke service account (editor) + OAuth pemilik.
-  const sheets2 = google.sheets({ version: "v4", auth: oauth });
-  const drive2 = google.drive({ version: "v3", auth: oauth });
+  // Bagikan ke service account (editor).
+  const drive2 = google.drive({ version: "v3", auth: oauth as never });
   const SA_EMAIL = JSON.parse(readFileSync("./service-account.json", "utf8")).client_email;
   await drive2.permissions.create({
     fileId: id,
