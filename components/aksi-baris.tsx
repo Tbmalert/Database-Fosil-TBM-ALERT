@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { TombolHapus } from "@/components/tombol-hapus";
-import { teksFosil, teksFosilRingkas } from "@/lib/teks-fosil";
+import { teksFosil } from "@/lib/teks-fosil";
 import type { Anggota } from "@/lib/schema";
 
 /**
@@ -55,17 +55,6 @@ export function AksiBaris({
 
   return (
     <div className="relative flex items-center justify-end gap-1 print:hidden">
-      {wa && (
-        <a
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`WhatsApp ${a["Nama Lengkap"]}`}
-          className="tautan text-xs font-semibold"
-        >
-          WA
-        </a>
-      )}
       <Button
         variant="ghost"
         size="sm"
@@ -87,7 +76,7 @@ export function AksiBaris({
             type="button"
             className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
             onClick={() => {
-              bagikan(teksFosilRingkas(a, urlAbsol()));
+              bagikan(teksFosil(a, urlAbsol()));
               setTerbuka(false);
             }}
           >
@@ -97,22 +86,23 @@ export function AksiBaris({
             type="button"
             className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
             onClick={() => {
-              salin(teksFosilRingkas(a, urlAbsol()));
+              salin(teksFosil(a, urlAbsol()));
               setTerbuka(false);
             }}
           >
             Copy
           </button>
-          <button
-            type="button"
-            className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
-            onClick={() => {
-              salin(teksFosil(a, urlAbsol()));
-              setTerbuka(false);
-            }}
-          >
-            Copy lengkap
-          </button>
+          {wa && (
+            <a
+              href={wa}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block px-3 py-2 text-sm hover:bg-secondary"
+              onClick={() => setTerbuka(false)}
+            >
+              WhatsApp
+            </a>
+          )}
           {boleh && (
             <div className="border-t border-border px-3 py-2">
               <TombolHapus tahun={tahun} id={a.ID} nama={a["Nama Lengkap"]} />
