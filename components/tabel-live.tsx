@@ -282,11 +282,31 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
         </div>
       )}
 
-      {galat && <p className="mt-4 text-sm text-destructive">{galat}</p>}
+      {galat && (
+        <div className="mt-4 flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2">
+          <span className="text-sm text-destructive">{galat}</span>
+          <button
+            type="button"
+            className="ml-auto text-xs font-semibold text-destructive underline"
+            onClick={() => setQ((v) => v)}
+          >
+            Coba lagi
+          </button>
+        </div>
+      )}
       {tampil.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">
-          {q ? `Nama “${q}” tidak ditemukan.` : "Belum ada data di tahun ini."}
-        </p>
+        q ? (
+          <p className="mt-4 text-sm text-muted-foreground">Nama “{q}” tidak ditemukan.</p>
+        ) : (
+          <div className="mt-4 rounded-md border border-dashed border-border p-6 text-center">
+            <p className="text-sm text-muted-foreground">Belum ada data di angkatan {tahun}.</p>
+            {bolehTulis && (
+              <Link href={`/data/${tahun}/tambah`} className="tautan mt-2 inline-block text-sm font-semibold">
+                Tambah anggota pertama
+              </Link>
+            )}
+          </div>
+        )
       ) : (
         <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] print:border-0 print:shadow-none">
           <table className="w-full min-w-[34rem] border-collapse text-xs sm:text-sm" aria-label={`Data angkatan ${tahun}`}>

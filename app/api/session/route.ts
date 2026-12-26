@@ -3,6 +3,7 @@ import { adminAuth } from "@/lib/firebase-admin";
 import { peranDariClaims } from "@/lib/roles";
 import { COOKIE, SESI_HARI } from "@/lib/auth";
 import { catatLog } from "@/lib/sheets";
+import { catatGagal, resetKunci, sisaTunggu } from "@/lib/login-limit";
 
 /**
  * POST /api/session  → tukar ID token Firebase dengan cookie sesi.
@@ -14,6 +15,13 @@ export async function POST(req: Request) {
   const login = typeof body?.login === "string" ? body.login.trim() : "";
   if (typeof idToken !== "string" || !idToken) {
     return Response.json({ pesan: "idToken wajib" }, { status: 400 });
+  }
+  const tunggu = sisaTunggu(login);
+  if (tunggu > 0) {
+    return Response.json(
+      { pesan: `Terlalu banyak percobaan. Coba lagi dalam ${tunggu} detik.` },
+      { status: 429, headers: { "Retry-After": String(tunggu) } },
+    );
   }
   try {
     const d = await adminAuth().verifyIdToken(idToken, true);
@@ -35,8 +43,10 @@ export async function POST(req: Request) {
       maxAge: SESI_HARI * 24 * 60 * 60,
     });
     await catatLog(oleh, "login", "akses");
+    resetKunci(login);
     return Response.json({ peran, email: d.email ?? "" });
   } catch {
+    catatGagal(login);
     await catatLog(login || "?", "login-gagal", "akses", "", "", "Username atau password salah");
     return Response.json({ pesan: "Token tidak valid" }, { status: 401 });
   }

@@ -16,7 +16,8 @@
     "uji:tanggal": "node --import tsx scripts/uji-tanggal.ts",
     "isi:palsu": "node --env-file=.env.local --import tsx scripts/isi-palsu.ts",
     "hapus:sheet": "node --env-file=.env.local --import tsx scripts/hapus-sheet.ts",
-    "uji:tanpa-id": "node --env-file=.env.local --import tsx scripts/uji-tanpa-id.ts"
+    "uji:tanpa-id": "node --env-file=.env.local --import tsx scripts/uji-tanpa-id.ts",
+    "uji:pulih": "node --env-file=.env.local --import tsx scripts/uji-pulih.ts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
