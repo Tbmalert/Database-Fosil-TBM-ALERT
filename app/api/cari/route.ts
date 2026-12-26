@@ -14,12 +14,19 @@ export async function GET(req: Request) {
     const hasil = tahun
       .map((t) => ({
         tahun: t,
-        anggota: (semua.get(t) ?? []).filter(
-          (a) =>
-            a.ID !== "" &&
-            (a["Nama Lengkap"].toLowerCase().includes(q) ||
-              a["Nama Panggilan"].toLowerCase().includes(q))
-        ),
+        anggota: (semua.get(t) ?? [])
+          .filter(
+            (a) =>
+              a.ID !== "" &&
+              (a["Nama Lengkap"].toLowerCase().includes(q) ||
+                a["Nama Panggilan"].toLowerCase().includes(q))
+          )
+          .map((a) => ({
+            ID: a.ID,
+            nama: a["Nama Lengkap"],
+            ket: [a["Nama Panggilan"], a["Homebase coas saat ini"]].filter(Boolean).join(" · "),
+            hp: a["Nomor HP"] ?? "",
+          })),
       }))
       .filter((x) => x.anggota.length > 0);
     return Response.json({ total: hasil.reduce((n, x) => n + x.anggota.length, 0), hasil });
