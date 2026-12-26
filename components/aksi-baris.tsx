@@ -22,12 +22,18 @@ export function AksiBaris({
 }) {
   const [terbuka, setTerbuka] = useState(false);
   const [pesan, setPesan] = useState("");
-  const url = `${window.location.origin}/data/${tahun}/${a.ID}`;
+  const jalur = `/data/${tahun}/${a.ID}`;
   const wa = a["Nomor HP"]
     ? `https://wa.me/${a["Nomor HP"].replace(/\D/g, "").replace(/^0/, "62")}`
     : null;
 
+  /** URL absolut hanya saat dibutuhkan (window belum ada saat prerender). */
+  function urlAbsol(): string {
+    return `${window.location.origin}${jalur}`;
+  }
+
   async function bagikan(teks: string) {
+    const url = urlAbsol();
     if (navigator.share) {
       try {
         await navigator.share({ title: a["Nama Lengkap"], text: teks, url });
@@ -81,7 +87,7 @@ export function AksiBaris({
             type="button"
             className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
             onClick={() => {
-              bagikan(teksFosilRingkas(a, url));
+              bagikan(teksFosilRingkas(a, urlAbsol()));
               setTerbuka(false);
             }}
           >
@@ -91,7 +97,7 @@ export function AksiBaris({
             type="button"
             className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
             onClick={() => {
-              salin(teksFosilRingkas(a, url));
+              salin(teksFosilRingkas(a, urlAbsol()));
               setTerbuka(false);
             }}
           >
@@ -101,7 +107,7 @@ export function AksiBaris({
             type="button"
             className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
             onClick={() => {
-              salin(teksFosil(a, url));
+              salin(teksFosil(a, urlAbsol()));
               setTerbuka(false);
             }}
           >
