@@ -5,7 +5,18 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 /** Tombol hapus + dialog konfirmasi yang menyebut nama. */
-export function TombolHapus({ tahun, id, nama }: { tahun: string; id: string; nama: string }) {
+export function TombolHapus({
+  tahun,
+  id,
+  nama,
+  variant = "tombol",
+}: {
+  tahun: string;
+  id: string;
+  nama: string;
+  /** "tombol" = tombol biasa; "menu" = item teks merah di dalam menu aksi. */
+  variant?: "tombol" | "menu";
+}) {
   const router = useRouter();
   const [buka, setBuka] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -32,9 +43,19 @@ export function TombolHapus({ tahun, id, nama }: { tahun: string; id: string; na
 
   return (
     <>
-      <Button variant="destructive" onClick={() => setBuka(true)}>
-        Hapus
-      </Button>
+      {variant === "menu" ? (
+        <button
+          type="button"
+          onClick={() => setBuka(true)}
+          className="block w-full px-3 py-2 text-left text-sm text-destructive hover:bg-secondary"
+        >
+          Hapus
+        </button>
+      ) : (
+        <Button variant="destructive" onClick={() => setBuka(true)}>
+          Hapus
+        </Button>
+      )}
       {buka && (
         <div className="fixed inset-0 z-20 flex items-center justify-center bg-black/40 p-4">
           <div className="w-full max-w-sm rounded-lg border bg-card p-5">

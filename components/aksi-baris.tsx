@@ -68,7 +68,7 @@ export function AksiBaris({
         <div className="absolute right-0 top-full z-10 mt-1 w-44 rounded-md border border-border bg-white py-1 shadow-[0_4px_12px_rgba(0,0,0,0.10)]">
           <Link
             href={`/data/${tahun}/${a.ID}/edit`}
-            className="block px-3 py-2 text-sm hover:bg-secondary"
+            className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
           >
             Edit
           </Link>
@@ -97,15 +97,15 @@ export function AksiBaris({
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="block px-3 py-2 text-sm hover:bg-secondary"
+              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
               onClick={() => setTerbuka(false)}
             >
               WhatsApp
             </a>
           )}
           {boleh && (
-            <div className="border-t border-border px-3 py-2">
-              <TombolHapus tahun={tahun} id={a.ID} nama={a["Nama Lengkap"]} />
+            <div className="border-t border-border pt-1">
+              <TombolHapus tahun={tahun} id={a.ID} nama={a["Nama Lengkap"]} variant="menu" />
             </div>
           )}
         </div>
