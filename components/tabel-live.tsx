@@ -5,6 +5,7 @@ import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { URUTAN, type Urutan } from "@/lib/urutan";
 import { tampilHp } from "@/lib/hp";
+import { tautanKontak } from "@/lib/tautan-kontak";
 import { TombolCetak } from "@/components/tombol-cetak";
 import { AksiBaris } from "@/components/aksi-baris";
 import { Button } from "@/components/ui/button";
@@ -190,7 +191,41 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                         </Link>
                       ) : (
                         <span className={cn("text-muted-foreground", (k === "Nomor HP" || k === "Nomor ALERT") && "angka")}>
-                          {k === "Nomor HP" ? tampilHp(a[k]) || "—" : a[k] || "—"}
+                          {k === "Nomor HP"
+                            ? (() => {
+                                const ta = tautanKontak(k, a[k]);
+                                return ta ? (
+                                  <a
+                                    href={ta}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                                  >
+                                    {tampilHp(a[k]) || "—"}
+                                    <span aria-hidden className="text-[10px]">↗</span>
+                                  </a>
+                                ) : (
+                                  tampilHp(a[k]) || "—"
+                                );
+                              })()
+                            : (k === "Instagram" || k === "ID Line") && a[k]
+                              ? (() => {
+                                  const ta = tautanKontak(k, a[k]);
+                                  return ta ? (
+                                    <a
+                                      href={ta}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                                    >
+                                      {a[k]}
+                                      <span aria-hidden className="text-[10px]">↗</span>
+                                    </a>
+                                  ) : (
+                                    a[k]
+                                  );
+                                })()
+                              : a[k] || "—"}
                         </span>
                       )}
                     </td>

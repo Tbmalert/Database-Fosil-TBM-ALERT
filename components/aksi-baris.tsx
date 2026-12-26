@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { TombolHapus } from "@/components/tombol-hapus";
 import { teksFosil } from "@/lib/teks-fosil";
+import { tautanWa, tautanIg, tautanLine } from "@/lib/tautan-kontak";
 import type { Anggota } from "@/lib/schema";
 
 /**
@@ -23,9 +24,9 @@ export function AksiBaris({
   const [terbuka, setTerbuka] = useState(false);
   const [pesan, setPesan] = useState("");
   const jalur = `/data/${tahun}/${a.ID}`;
-  const wa = a["Nomor HP"]
-    ? `https://wa.me/${a["Nomor HP"].replace(/\D/g, "").replace(/^0/, "62")}`
-    : null;
+  const wa = tautanWa(a["Nomor HP"]);
+  const ig = tautanIg(a["Instagram"]);
+  const line = tautanLine(a["ID Line"]);
 
   /** URL absolut hanya saat dibutuhkan (window belum ada saat prerender). */
   function urlAbsol(): string {
@@ -101,6 +102,28 @@ export function AksiBaris({
               onClick={() => setTerbuka(false)}
             >
               WhatsApp
+            </a>
+          )}
+          {ig && (
+            <a
+              href={ig}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+              onClick={() => setTerbuka(false)}
+            >
+              Instagram
+            </a>
+          )}
+          {line && (
+            <a
+              href={line}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+              onClick={() => setTerbuka(false)}
+            >
+              LINE
             </a>
           )}
           {boleh && (
