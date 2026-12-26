@@ -70,12 +70,16 @@ export async function daftarTahun(): Promise<string[]> {
   return titles;
 }
 
-/** Validasi header baris 1 sheet `tahun`. Kembalikan pesan kesalahan atau null. */
+/** Baris header dan baris data pertama di setiap sheet tahun. */
+export const HEADER_ROW = 6;
+export const DATA_START_ROW = 7;
+
+/** Validasi header baris 6 sheet `tahun`. Kembalikan pesan kesalahan atau null. */
 async function cekHeader(tahun: string): Promise<string | null> {
   const res = await retry(() =>
     client().spreadsheets.values.get({
       spreadsheetId: spreadsheetId(),
-      range: `${tahun}!1:1`,
+      range: `${tahun}!${HEADER_ROW}:${HEADER_ROW}`,
     })
   );
   const header = (res.data.values?.[0] || []).map((v) => String(v).trim());
@@ -93,7 +97,7 @@ export async function bacaTahun(tahun: string): Promise<Anggota[]> {
   const err = await cekHeader(tahun);
   if (err) throw new SheetError(err, 422);
   const res = await retry(() =>
-    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A2:P` })
+    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A${DATA_START_ROW}:P` })
   );
   return lengkapiId(tahun, res.data.values || []);
 }
@@ -110,7 +114,7 @@ async function lengkapiId(tahun: string, barisList: unknown[][]): Promise<Anggot
     const a = barisKeAnggota(baris);
     if (!a.ID) {
       a.ID = buatId(tahun);
-      perluId.push({ nomorBaris: idx + 2, id: a.ID });
+      perluId.push({ nomorBaris: idx + DATA_START_ROW, id: a.ID });
     }
     out.push(a);
   });
@@ -132,7 +136,7 @@ async function lengkapiId(tahun: string, barisList: unknown[][]): Promise<Anggot
 export async function bacaBanyakTahun(tahunList: string[]): Promise<Map<string, Anggota[]>> {
   const out = new Map<string, Anggota[]>();
   if (tahunList.length === 0) return out;
-  const ranges = tahunList.map((t) => `${t}!A2:P`);
+  const ranges = tahunList.map((t) => `${t}!A${DATA_START_ROW}:P`);
   const res = await retry(() =>
     client().spreadsheets.values.batchGet({ spreadsheetId: spreadsheetId(), ranges })
   );
@@ -157,12 +161,12 @@ export async function cariByid(
   const err = await cekHeader(tahun);
   if (err) throw new SheetError(err, 422);
   const res = await retry(() =>
-    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A2:P` })
+    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A${DATA_START_ROW}:P` })
   );
   const barisList = res.data.values || [];
   for (let idx = 0; idx < barisList.length; idx++) {
     if (String(barisList[idx][0] ?? "").trim() === id) {
-      return { anggota: barisKeAnggota(barisList[idx]), nomorBaris: idx + 2 };
+      return { anggota: barisKeAnggota(barisList[idx]), nomorBaris: idx + DATA_START_ROW };
     }
   }
   return null;
@@ -177,7 +181,7 @@ export async function tambahAnggota(
   const err = await cekHeader(tahun);
   if (err) throw new SheetError(err, 422);
   const res = await retry(() =>
-    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A2:A` })
+    client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${tahun}!A${DATA_START_ROW}:A` })
   );
   const jumlah = (res.data.values || []).filter((r) => String(r[0] || "").trim() !== "").length;
   const anggota: Anggota = { ...input, ID: id ?? buatId(tahun) };

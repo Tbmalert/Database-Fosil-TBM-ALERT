@@ -89,8 +89,7 @@ async function main() {
   if (perluIsi.length > 0) {
     await sheets.spreadsheets.values.batchUpdate({
       spreadsheetId: id,
-      valueInputOption: "RAW",
-      requestBody: { data: perluIsi },
+      requestBody: { valueInputOption: "RAW", data: perluIsi },
     });
     console.log(`Baris lama diisi jenis "data": ${perluIsi.length} baris`);
   }
