@@ -44,7 +44,7 @@ export function Header({ peran, email }: { peran: Peran; email: string }) {
     <header className="sticky top-0 z-20 border-b border-border bg-card print:hidden">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={32} height={32} className="h-8 w-8" />
+          <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={32} height={32} priority className="h-8 w-8" />
           <span className="font-headline hidden text-sm font-bold tracking-tight sm:block">
             Fosil ALERT
           </span>

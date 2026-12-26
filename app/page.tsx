@@ -61,7 +61,7 @@ export default async function Landing() {
       <header className="sticky top-0 z-20 border-b border-border bg-card/85 backdrop-blur">
         <div className="container flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={36} height={36} className="h-9 w-9" />
+            <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={36} height={36} priority className="h-9 w-9" />
             <span className="font-headline text-sm font-bold tracking-tight">Fosil ALERT</span>
           </Link>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
