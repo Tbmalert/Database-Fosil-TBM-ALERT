@@ -102,6 +102,10 @@
   body.print-kartu #kartu-anggota {
     display: block !important;
   }
+  /* Print biasa (Ctrl+P tanpa tombol kartu): kartu tersembunyi. */
+  #kartu-anggota {
+    display: none;
+  }
 }
 
 /* Scroll horizontal selalu terlihat tipis (indikasi bisa digeser di HP). */

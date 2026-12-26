@@ -65,7 +65,7 @@ export default async function Detail({
         </div>
       )}
 
-      <div className="mt-4 flex justify-center rounded-md border border-border p-4 bg-card">
+      <div className="mt-4 flex justify-center rounded-md border border-border p-4 bg-card print:hidden">
         <QrKartu tahun={tahun} id={id} />
       </div>
       <div className="mt-2 text-center">

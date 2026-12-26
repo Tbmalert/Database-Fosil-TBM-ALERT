@@ -49,7 +49,7 @@ export function KartuCetak({
         Cetak kartu
       </button>
 
-      <div id="kartu-anggota" className="hidden print:block">
+      <div id="kartu-anggota" className="hidden">
         <div style={{ textAlign: "center", padding: "24px 0" }}>
           <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>{nama}</h1>
           <p style={{ fontSize: 13, color: "#666", margin: "4px 0 16px" }}>
