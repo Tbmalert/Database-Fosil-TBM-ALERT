@@ -130,44 +130,97 @@ export default async function DaftarData({
           {q ? "Nama tidak ditemukan." : tanpaHp ? "Semua data di tahun ini sudah punya No HP." : "Belum ada data di tahun ini."}
         </p>
       ) : (
-        <ul className="mt-2 divide-y rounded-md border">
-          {list.map((a) => {
-            const wa = tautanWa(a["Nomor HP"]);
-            return (
-              <li key={a.ID} className="flex items-center gap-2 pr-4 hover:bg-secondary print:break-inside-avoid print:pr-0">
-                <Link
-                  href={`/data/${tahun}/${a.ID}`}
-                  className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3"
-                >
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">
-                      {a["Nama Lengkap"]}
-                      {a["Nama Panggilan"] && (
-                        <span className="font-normal text-muted-foreground"> · {a["Nama Panggilan"]}</span>
+        <>
+          {/* Desktop: tabel compact */}
+          <table className="mt-2 hidden w-full border-separate border-spacing-0 overflow-hidden rounded-md border text-sm md:table">
+            <thead>
+              <tr className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
+                <th className="px-3 py-2 font-semibold">Nama</th>
+                <th className="hidden px-3 py-2 font-semibold lg:table-cell">Panggilan</th>
+                <th className="px-3 py-2 font-semibold">Homebase / Divisi</th>
+                <th className="px-3 py-2 font-semibold">No HP</th>
+                <th className="px-3 py-2 print:hidden" aria-label="Aksi" />
+              </tr>
+            </thead>
+            <tbody>
+              {list.map((a) => {
+                const wa = tautanWa(a["Nomor HP"]);
+                return (
+                  <tr key={a.ID} className="group hover:bg-secondary print:break-inside-avoid">
+                    <td className="max-w-[16rem] truncate border-t px-3 py-1.5 font-semibold">
+                      <Link href={`/data/${tahun}/${a.ID}`} className="block truncate">
+                        {a["Nama Lengkap"]}
+                      </Link>
+                    </td>
+                    <td className="hidden border-t px-3 py-1.5 text-muted-foreground lg:table-cell">
+                      {a["Nama Panggilan"] || "—"}
+                    </td>
+                    <td className="max-w-[14rem] truncate border-t px-3 py-1.5 text-muted-foreground">
+                      <Link href={`/data/${tahun}/${a.ID}`} className="block truncate">
+                        {[a["Homebase coas saat ini"], a["Divisi/Jabatan Terakhir"]].filter(Boolean).join(" · ") ||
+                          "—"}
+                      </Link>
+                    </td>
+                    <td className="angka border-t px-3 py-1.5 text-muted-foreground">{a["Nomor HP"] || "—"}</td>
+                    <td className="border-t px-3 py-1.5 text-right print:hidden">
+                      {wa && (
+                        <a
+                          href={wa}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`WhatsApp ${a["Nama Lengkap"]}`}
+                          className="tautan text-xs font-semibold"
+                        >
+                          WA
+                        </a>
                       )}
-                    </span>
-                    <span className="mt-0.5 block truncate text-sm text-muted-foreground">
-                      {[a["Homebase coas saat ini"], a["Divisi/Jabatan Terakhir"]].filter(Boolean).join(" · ") ||
-                        "—"}
-                    </span>
-                  </span>
-                  <span className="angka shrink-0 text-sm text-muted-foreground">{a["Nomor HP"]}</span>
-                </Link>
-                {wa && (
-                  <a
-                    href={wa}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`WhatsApp ${a["Nama Lengkap"]}`}
-                    className="tautan shrink-0 text-sm font-semibold print:hidden"
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {/* HP: daftar kartu */}
+          <ul className="mt-2 divide-y rounded-md border md:hidden">
+            {list.map((a) => {
+              const wa = tautanWa(a["Nomor HP"]);
+              return (
+                <li key={a.ID} className="flex items-center gap-2 pr-4 hover:bg-secondary">
+                  <Link
+                    href={`/data/${tahun}/${a.ID}`}
+                    className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-3 px-4 py-3"
                   >
-                    WA
-                  </a>
-                )}
-              </li>
-            );
-          })}
-        </ul>
+                    <span className="min-w-0">
+                      <span className="block truncate font-semibold">
+                        {a["Nama Lengkap"]}
+                        {a["Nama Panggilan"] && (
+                          <span className="font-normal text-muted-foreground"> · {a["Nama Panggilan"]}</span>
+                        )}
+                      </span>
+                      <span className="mt-0.5 block truncate text-sm text-muted-foreground">
+                        {[a["Homebase coas saat ini"], a["Divisi/Jabatan Terakhir"]].filter(Boolean).join(" · ") ||
+                          "—"}
+                      </span>
+                    </span>
+                    <span className="angka shrink-0 text-sm text-muted-foreground">{a["Nomor HP"]}</span>
+                  </Link>
+                  {wa && (
+                    <a
+                      href={wa}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`WhatsApp ${a["Nama Lengkap"]}`}
+                      className="tautan shrink-0 text-sm font-semibold"
+                    >
+                      WA
+                    </a>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );

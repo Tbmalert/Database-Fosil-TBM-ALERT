@@ -8,9 +8,11 @@ export default async function Dashboard() {
   const bulan = bulanSekarangJakarta();
   const { ringkasan, ultah } = await dataDashboard(bulan);
   const total = ringkasan.reduce((n, x) => n + x.jumlah, 0);
-  const terbanyak = [...ringkasan].sort((a, b) => b.jumlah - a.jumlah).slice(0, 5);
-  const maks = Math.max(1, ...terbanyak.map((x) => x.jumlah));
+  const maks = Math.max(1, ...ringkasan.map((x) => x.jumlah));
   const username = sesi.email.split("@")[0];
+  const tahunTerbaru = ringkasan.length ? ringkasan[ringkasan.length - 1].tahun : "";
+  const terbaru = ringkasan.find((x) => x.tahun === tahunTerbaru);
+  const tahunTeratas = [...ringkasan].reverse().slice(0, 6);
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -28,16 +30,16 @@ export default async function Dashboard() {
           <p className="mt-0.5 text-xs text-muted-foreground">di seluruh tahun</p>
         </div>
         <div className="rounded-xl border bg-card p-4">
-          <p className="text-xs font-medium text-muted-foreground">Tahun terdata</p>
-          <p className="angka mt-1 text-3xl font-bold tracking-tight">{ringkasan.length}</p>
+          <p className="text-xs font-medium text-muted-foreground">Angkatan terbaru</p>
+          <p className="angka mt-1 text-3xl font-bold tracking-tight">{tahunTerbaru || "—"}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {ringkasan.length ? `${ringkasan[0].tahun}–${ringkasan[ringkasan.length - 1].tahun}` : "—"}
+            {terbaru ? `${terbaru.jumlah} anggota` : "belum ada data"}
           </p>
         </div>
         <div className="rounded-xl border bg-card p-4">
           <p className="text-xs font-medium text-muted-foreground">Ulang tahun {namaBulan(bulan)}</p>
           <p className="angka mt-1 text-3xl font-bold tracking-tight">{ultah.length}</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">anggota berulang tahun</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">dari 3 angkatan terakhir</p>
         </div>
         <Link
           href="/cari"
@@ -45,7 +47,7 @@ export default async function Dashboard() {
         >
           <p className="text-xs font-medium text-accent-foreground">Cari cepat</p>
           <p className="mt-1 text-lg font-semibold leading-tight">Temukan anggota →</p>
-          <p className="mt-0.5 text-xs text-muted-foreground">di semua tahun sekaligus</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">langsung saat mengetik</p>
         </Link>
       </div>
 
@@ -75,7 +77,9 @@ export default async function Dashboard() {
               </span>
             </div>
             {ultah.length === 0 ? (
-              <p className="px-4 py-6 text-sm text-muted-foreground">Tidak ada ulang tahun bulan ini.</p>
+              <p className="px-4 py-6 text-sm text-muted-foreground">
+                Tidak ada ulang tahun bulan ini di 3 angkatan terakhir.
+              </p>
             ) : (
               <ul className="divide-y">
                 {ultah.slice(0, 8).map((u, i) => (
@@ -124,37 +128,39 @@ export default async function Dashboard() {
               <p className="px-4 py-6 text-sm text-muted-foreground">Belum ada sheet tahun.</p>
             ) : (
               <ul className="divide-y">
-                {ringkasan
-                  .slice()
-                  .reverse()
-                  .map((x) => {
-                    const juara = x.jumlah === maks && x.jumlah > 0;
-                    return (
-                      <li key={x.tahun}>
-                        <Link
-                          href={`/data/${x.tahun}`}
-                          className="flex min-h-12 items-center gap-3 px-4 py-2.5 hover:bg-secondary"
-                        >
-                          <span className="angka w-12 shrink-0 text-sm font-semibold">{x.tahun}</span>
-                          <span className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
-                            <span
-                              className="block h-full rounded-full bg-primary/80"
-                              style={{ width: `${Math.max(4, (x.jumlah / maks) * 100)}%` }}
-                            />
+                {tahunTeratas.map((x) => {
+                  const juara = x.jumlah === maks && x.jumlah > 0;
+                  return (
+                    <li key={x.tahun}>
+                      <Link
+                        href={`/data/${x.tahun}`}
+                        className="flex min-h-12 items-center gap-3 px-4 py-2.5 hover:bg-secondary"
+                      >
+                        <span className="angka w-12 shrink-0 text-sm font-semibold">{x.tahun}</span>
+                        <span className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
+                          <span
+                            className="block h-full rounded-full bg-primary/80"
+                            style={{ width: `${Math.max(4, (x.jumlah / maks) * 100)}%` }}
+                          />
+                        </span>
+                        <span className="angka w-16 shrink-0 text-right text-sm text-muted-foreground">
+                          {x.jumlah} org
+                        </span>
+                        {juara && (
+                          <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-accent-foreground">
+                            Terbanyak
                           </span>
-                          <span className="angka w-16 shrink-0 text-right text-sm text-muted-foreground">
-                            {x.jumlah} org
-                          </span>
-                          {juara && (
-                            <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-semibold text-accent-foreground">
-                              Terbanyak
-                            </span>
-                          )}
-                        </Link>
-                      </li>
-                    );
-                  })}
+                        )}
+                      </Link>
+                    </li>
+                  );
+                })}
               </ul>
+            )}
+            {ringkasan.length > 6 && (
+              <p className="border-t px-4 py-2 text-xs text-muted-foreground angka">
+                +{ringkasan.length - 6} tahun lainnya
+              </p>
             )}
           </div>
         </section>
