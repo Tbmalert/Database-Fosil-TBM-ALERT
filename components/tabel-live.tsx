@@ -9,7 +9,7 @@ import { tautanKontak } from "@/lib/tautan-kontak";
 import { TombolCetak } from "@/components/tombol-cetak";
 import { AksiBaris } from "@/components/aksi-baris";
 import { Button } from "@/components/ui/button";
-import type { Anggota } from "@/lib/schema";
+import type { Anggota, Kolom } from "@/lib/schema";
 
 /** Kolom inti: selalu tampil, juga di layar kecil. */
 const KOLOM_INTI = [
@@ -94,7 +94,68 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
     return () => clearTimeout(t);
   }, [q, urut, tahun]);
 
-  const tampil = list;
+  const [terpilih, setTerpilih] = useState<Set<string>>(new Set());
+  const [bulkLoading, setBulkLoading] = useState(false);
+
+  function togglePilih(id: string) {
+    setTerpilih((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  /** Kosongkan cache supaya data terhapus tidak tampil lagi dari cache. */
+  function setCacheBersih() {
+    cache.current.clear();
+    setLoading(true);
+    const no = ++nomor.current;
+    fetch(`/api/data/${tahun}?q=&urut=nama`)
+      .then((r) => r.json())
+      .then((j) => {
+        if (no === nomor.current) {
+          setList(j);
+          cache.current.set(`|nama`, j);
+        }
+      })
+      .finally(() => {
+        if (no === nomor.current) setLoading(false);
+      });
+  }
+
+  const [jk, setJk] = useState("");
+  const [divisi, setDivisi] = useState("");
+  const [kolomUrut, setKolomUrut] = useState<Kolom | null>(null);
+  const [naik, setNaik] = useState(true);
+  const qsEkspor = new URLSearchParams({ tahun, q, jk, divisi });
+
+  // Pilihan divisi unik dari data yang sudah dimuat.
+  const daftarDivisi = useMemo(
+    () => [...new Set(list.map((a) => a["Divisi/Jabatan Terakhir"]).filter(Boolean))].sort(),
+    [list]
+  );
+
+  const tampil = useMemo(() => {
+    const saring = list.filter(
+      (a) =>
+        (!jk || a["Jenis Kelamin"] === jk) &&
+        (!divisi || a["Divisi/Jabatan Terakhir"] === divisi)
+    );
+    if (!kolomUrut) return saring;
+    const arah = naik ? 1 : -1;
+    return [...saring].sort((x, y) =>
+      String(x[kolomUrut]).localeCompare(String(y[kolomUrut]), "id", { numeric: true }) * arah
+    );
+  }, [list, jk, divisi, kolomUrut, naik]);
+
+  function klikKolom(k: Kolom) {
+    if (kolomUrut === k) setNaik((v) => !v);
+    else {
+      setKolomUrut(k);
+      setNaik(true);
+    }
+  }
 
   const qs = new URLSearchParams();
   if (q) qs.set("q", q);
@@ -129,9 +190,44 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
             </option>
           ))}
         </select>
+        <select
+          value={jk}
+          onChange={(e) => setJk(e.target.value)}
+          className="h-10 rounded-md border border-input bg-white px-2 text-sm"
+          aria-label="Filter jenis kelamin"
+        >
+          <option value="">Semua gender</option>
+          <option value="Laki Laki">Laki Laki</option>
+          <option value="Perempuan">Perempuan</option>
+        </select>
+        <select
+          value={divisi}
+          onChange={(e) => setDivisi(e.target.value)}
+          className="h-10 max-w-[10rem] rounded-md border border-input bg-white px-2 text-sm"
+          aria-label="Filter divisi"
+        >
+          <option value="">Semua divisi</option>
+          {daftarDivisi.map((d) => (
+            <option key={d} value={d}>
+              {d}
+            </option>
+          ))}
+        </select>
+        {(jk || divisi) && (
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              setJk("");
+              setDivisi("");
+            }}
+          >
+            Reset
+          </Button>
+        )}
         <TombolCetak />
         {bolehTulis && (
-          <a href={`/api/ekspor?tahun=${tahun}`}>
+          <a href={`/api/ekspor?${qsEkspor.toString()}`}>
             <Button variant="outline" size="sm">
               Ekspor
             </Button>
@@ -144,6 +240,43 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
         )}
       </div>
 
+      {/* Aksi massal */}
+      {bolehTulis && terpilih.size > 0 && (
+        <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 print:hidden">
+          <span className="text-sm font-semibold">{terpilih} dipilih</span>
+          <Button
+            variant="destructive"
+            size="sm"
+            disabled={bulkLoading}
+            onClick={async () => {
+              if (!confirm(`Hapus ${terpilih.size} data terpilih? Bisa dipulihkan dari Terhapus.`)) return;
+              setBulkLoading(true);
+              try {
+                const res = await fetch(`/api/data/${tahun}/bulk`, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ ids: [...terpilih] }),
+                });
+                const j = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  setTerpilih(new Set());
+                  setCacheBersih();
+                } else {
+                  alert(j.pesan || "Gagal menghapus");
+                }
+              } finally {
+                setBulkLoading(false);
+              }
+            }}
+          >
+            {bulkLoading ? "Menghapus…" : "Hapus terpilih"}
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setTerpilih(new Set())}>
+            Batal
+          </Button>
+        </div>
+      )}
+
       {galat && <p className="mt-4 text-sm text-destructive">{galat}</p>}
       {tampil.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
@@ -154,6 +287,18 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
           <table className="w-full min-w-[34rem] border-collapse text-xs sm:text-sm" aria-label={`Data angkatan ${tahun}`}>
             <thead>
               <tr className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
+                {bolehTulis && (
+                  <th className="w-8 px-2 py-2.5 print:hidden">
+                    <input
+                      type="checkbox"
+                      aria-label="Pilih semua"
+                      checked={terpilih.size > 0 && terpilih.size === tampil.length}
+                      onChange={(e) =>
+                        setTerpilih(e.target.checked ? new Set(tampil.map((a) => a.ID)) : new Set())
+                      }
+                    />
+                  </th>
+                )}
                 {KOLOM_TABEL.map((k) => (
                   <th
                     key={k}
@@ -163,7 +308,19 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                       (KOLOM_SEMBUNYI_HP as readonly string[]).includes(k) && "hidden md:table-cell"
                     )}
                   >
-                    {k}
+                    <button
+                      type="button"
+                      onClick={() => klikKolom(k as Kolom)}
+                      className="inline-flex items-center gap-1 hover:text-foreground"
+                      title={`Urutkan ${k}`}
+                    >
+                      {k}
+                      {kolomUrut === k && (
+                        <span aria-hidden className="text-[10px]">
+                          {naik ? "▲" : "▼"}
+                        </span>
+                      )}
+                    </button>
                   </th>
                 ))}
                 <th className="px-3 py-2.5 print:hidden" aria-label="Aksi" />
@@ -172,6 +329,16 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
             <tbody>
               {tampil.map((a) => (
                 <tr key={a.ID} className="hover:bg-secondary/60 print:break-inside-avoid">
+                  {bolehTulis && (
+                    <td className="px-2 py-2 print:hidden">
+                      <input
+                        type="checkbox"
+                        aria-label={`Pilih ${a["Nama Lengkap"]}`}
+                        checked={terpilih.has(a.ID)}
+                        onChange={() => togglePilih(a.ID)}
+                      />
+                    </td>
+                  )}
                   {KOLOM_TABEL.map((k) => (
                     <td
                       key={k}

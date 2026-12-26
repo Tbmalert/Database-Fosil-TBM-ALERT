@@ -250,6 +250,40 @@ export default async function Dashboard() {
           </div>
         </section>
       </div>
+
+      {/* Duplikat data */}
+      <section className="mt-4 rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="flex items-center justify-between">
+          <h2 className="font-headline text-base font-semibold">Deteksi duplikat</h2>
+          <span className="angka text-xs text-muted-foreground">
+            {kesehatan.duplikat.length} temuan
+          </span>
+        </div>
+        {kesehatan.duplikat.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Tidak ada nama atau nomor alert yang dobel.
+          </p>
+        ) : (
+          <ul className="mt-2 space-y-1.5">
+            {kesehatan.duplikat.slice(0, 8).map((d) => (
+              <li key={`${d.jenis}-${d.nilai}`} className="text-sm">
+                <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-semibold text-destructive">
+                  {d.jenis}
+                </span>{" "}
+                <span className="font-semibold">{d.nilai}</span>{" "}
+                <span className="angka text-xs text-muted-foreground">
+                  · {d.lokasi.join(", ")}
+                </span>
+              </li>
+            ))}
+            {kesehatan.duplikat.length > 8 && (
+              <li className="text-xs text-muted-foreground">
+                +{kesehatan.duplikat.length - 8} lainnya
+              </li>
+            )}
+          </ul>
+        )}
+      </section>
     </div>
   );
 }

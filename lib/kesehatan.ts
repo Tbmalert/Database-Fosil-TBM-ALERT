@@ -1,4 +1,4 @@
-import { daftarTahun, daftarLog, daftarTerhapus, SheetError } from "./sheets";
+import { daftarTahun, bacaBanyakTahun, daftarLog, daftarTerhapus, SheetError } from "./sheets";
 
 /**
  * lib/kesehatan.ts - data kesehatan untuk dashboard:
@@ -14,6 +14,7 @@ export type Kesehatan = {
   pesan: string;
   uptime: string;
   node: string;
+  duplikat: { jenis: "nama" | "nomor"; nilai: string; lokasi: string[] }[];
 };
 
 function formatUptime(detik: number): string {
@@ -35,11 +36,30 @@ export async function kesehatanDashboard(): Promise<Kesehatan> {
     pesan: "",
     uptime: formatUptime(process.uptime()),
     node: process.version.replace("v", ""),
+    duplikat: [],
   };
   try {
     const tahun = await daftarTahun();
     out.sheets = "terhubung";
     out.jumlahTahun = tahun.length;
+    // Deteksi duplikat nama & nomor alert.
+    const semua = await bacaBanyakTahun(tahun);
+    const perNama = new Map<string, string[]>();
+    const perNomor = new Map<string, string[]>();
+    for (const t of tahun) {
+      for (const a of semua.get(t) ?? []) {
+        const nama = a["Nama Lengkap"].trim().toLowerCase();
+        const nomor = a["Nomor ALERT"].trim();
+        if (nama) perNama.set(nama, [...(perNama.get(nama) ?? []), `${t}/${a.ID}`]);
+        if (nomor) perNomor.set(nomor, [...(perNomor.get(nomor) ?? []), `${t}/${a.ID}`]);
+      }
+    }
+    for (const [nilai, lokasi] of perNama) {
+      if (lokasi.length > 1) out.duplikat.push({ jenis: "nama", nilai, lokasi });
+    }
+    for (const [nilai, lokasi] of perNomor) {
+      if (lokasi.length > 1) out.duplikat.push({ jenis: "nomor", nilai, lokasi });
+    }
   } catch (e) {
     out.pesan = e instanceof SheetError ? e.message : "Google Sheets tidak bisa dihubungi";
   }
