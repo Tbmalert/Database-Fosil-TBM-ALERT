@@ -544,3 +544,38 @@ export function infoEnv(): Record<string, string> {
     SERVICE_ACCOUNT_PATH: process.env.SERVICE_ACCOUNT_PATH || "belum diisi",
   };
 }
+
+/**
+ * Buat sheet tahun baru: struktur sama seperti sheet asli —
+ * 5 baris judul/kepengurusan kosong, header KOLOM di baris 6.
+ * Tolak bila sheet sudah ada.
+ */
+export async function buatSheetTahun(tahun: string, oleh: string): Promise<void> {
+  const p = tahunSchema.safeParse(tahun);
+  if (!p.success) throw new SheetError("Tahun tidak valid", 400);
+
+  const meta = await retry(() =>
+    client().spreadsheets.get({ spreadsheetId: spreadsheetId(), fields: "sheets.properties.title" })
+  );
+  const ada = (meta.data.sheets || []).some((s) => s.properties?.title === tahun);
+  if (ada) throw new SheetError(`Sheet "${tahun}" sudah ada.`, 409);
+
+  await retry(() =>
+    client().spreadsheets.batchUpdate({
+      spreadsheetId: spreadsheetId(),
+      requestBody: { requests: [{ addSheet: { properties: { title: tahun } } }] },
+    })
+  );
+
+  // Baris 1-5 kosong (judul/kepengurusan), header di baris 6.
+  await retry(() =>
+    client().spreadsheets.values.update({
+      spreadsheetId: spreadsheetId(),
+      range: `${tahun}!A${HEADER_ROW}`,
+      valueInputOption: "RAW",
+      requestBody: { values: [[...KOLOM]] },
+    })
+  );
+
+  await catatLog(oleh, "buat-tahun", "data", tahun, "", `Sheet tahun ${tahun} dibuat`);
+}

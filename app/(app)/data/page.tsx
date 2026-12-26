@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { wajibSesi } from "@/lib/auth";
+import { bolehTulis } from "@/lib/roles";
 import { ringkasanTahun } from "@/lib/data";
+import { BuatTahun } from "@/components/buat-tahun";
 
 export default async function Data() {
-  await wajibSesi();
+  const sesi = await wajibSesi();
   const r = await ringkasanTahun();
   const total = r.reduce((n, x) => n + x.jumlah, 0);
   const maks = Math.max(1, ...r.map((x) => x.jumlah));
@@ -21,6 +23,7 @@ export default async function Data() {
             {r.length} tahun angkatan · {total} anggota
           </p>
         </div>
+        {bolehTulis(sesi.peran) && <BuatTahun />}
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
