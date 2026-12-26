@@ -79,7 +79,14 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
             {data.length} tahun angkatan · {total} anggota
           </p>
         </div>
-        {boleh && <BuatTahun />}
+        {boleh && (
+          <div className="flex items-center gap-2">
+            <a href="/api/ekspor-semua">
+              <Button variant="outline">Ekspor semua</Button>
+            </a>
+            <BuatTahun />
+          </div>
+        )}
       </div>
 
       {/* Search live: tahun + nama */}
