@@ -7,7 +7,7 @@ import { COOKIE } from "@/lib/auth";
 export async function POST() {
   const s = await sesiApi();
   if (!(s instanceof Response)) {
-    await catatLog(s.email, "logout", "akses");
+    await catatLog(s.nama || s.email, "logout", "akses");
   }
   (await cookies()).delete(COOKIE);
   return Response.json({ ok: true });

@@ -18,8 +18,10 @@ export async function POST(req: Request) {
   try {
     const d = await adminAuth().verifyIdToken(idToken, true);
     const peran = peranDariClaims(d);
+    /** Label log: nama asli bila ada (akun ALERT), selain itu email. */
+    const oleh = (d.name && d.name.trim()) || d.email || login || "?";
     if (!peran) {
-      await catatLog(d.email || login || "?", "login-ditolak", "akses", "", "", "Akun belum punya peran");
+      await catatLog(oleh, "login-ditolak", "akses", "", "", "Akun belum punya peran");
       return Response.json({ pesan: "Akun ini belum punya peran. Hubungi super admin." }, { status: 403 });
     }
     const cookieSesi = await adminAuth().createSessionCookie(idToken, {
@@ -32,7 +34,7 @@ export async function POST(req: Request) {
       path: "/",
       maxAge: SESI_HARI * 24 * 60 * 60,
     });
-    await catatLog(d.email || login || "?", "login", "akses");
+    await catatLog(oleh, "login", "akses");
     return Response.json({ peran, email: d.email ?? "" });
   } catch {
     await catatLog(login || "?", "login-gagal", "akses", "", "", "Username atau password salah");

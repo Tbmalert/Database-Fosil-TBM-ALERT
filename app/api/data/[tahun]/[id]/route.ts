@@ -27,7 +27,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ tahun:
   try {
     const versiLama = typeof body?.versiLama === "string" ? body.versiLama : undefined;
     const hasil = await editAnggota(tahun, id, p.data, versiLama);
-    await catatLog(s.email, "edit", "data", tahun, id, hasil["Nama Lengkap"]);
+    await catatLog(s.nama || s.email, "edit", "data", tahun, id, hasil["Nama Lengkap"]);
     return Response.json(hasil);
   } catch (e) {
     const status = e instanceof SheetError ? e.status : 500;
