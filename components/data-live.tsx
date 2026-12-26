@@ -87,7 +87,7 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
         <input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Cari tahun atau nama anggota… (langsung tampil)"
+          placeholder="Cari tahun atau nama…"
           className="h-11 w-full rounded-md border border-input bg-white px-3 text-base"
         />
         {loading && (

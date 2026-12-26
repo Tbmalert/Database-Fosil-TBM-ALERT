@@ -20,7 +20,7 @@ function Donut({ data }: { data: { tahun: string; jumlah: number }[] }) {
   const R = 15.9155; // keliling lingkaran r=50 → 100
   let offset = 25; // mulai dari atas
   return (
-    <div className="relative h-48 w-48 shrink-0">
+    <div className="relative h-40 w-40 shrink-0 sm:h-48 sm:w-48">
       <svg viewBox="0 0 42 42" className="h-full w-full -rotate-0">
         <circle cx="21" cy="21" r={R} fill="none" stroke="#F4F4F5" strokeWidth="6" />
         {total > 0 &&
@@ -154,9 +154,9 @@ export default async function Dashboard() {
           {ringkasan.length === 0 ? (
             <p className="py-8 text-sm text-muted-foreground">Belum ada sheet tahun.</p>
           ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-6">
+            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
               <Donut data={ringkasan} />
-              <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3">
+              <ul className="grid w-full flex-1 grid-cols-2 gap-x-3 gap-y-1.5 text-sm sm:grid-cols-3">
                 {ringkasan.map((x, i) => (
                   <li key={x.tahun}>
                     <Link
@@ -164,8 +164,8 @@ export default async function Dashboard() {
                       className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-secondary"
                     >
                       <Titik warna={warnaTahun(i)} />
-                      <span className="angka text-muted-foreground">{x.tahun}</span>
-                      <span className="angka ml-auto font-semibold">{x.jumlah}</span>
+                      <span className="angka text-xs text-muted-foreground sm:text-sm">{x.tahun}</span>
+                      <span className="angka ml-auto text-xs font-semibold sm:text-sm">{x.jumlah}</span>
                     </Link>
                   </li>
                 ))}

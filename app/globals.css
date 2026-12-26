@@ -77,3 +77,16 @@
     break-inside: avoid;
   }
 }
+
+/* Scroll horizontal selalu terlihat tipis (indikasi bisa digeser di HP). */
+.overflow-x-auto {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+.overflow-x-auto::-webkit-scrollbar {
+  height: 6px;
+}
+.overflow-x-auto::-webkit-scrollbar-thumb {
+  background: var(--color-border);
+  border-radius: 9999px;
+}

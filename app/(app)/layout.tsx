@@ -8,7 +8,7 @@ export default async function LayoutApl({ children }: { children: React.ReactNod
       <Header peran={sesi.peran} email={sesi.email} />
       <div className="flex flex-1">
         <Nav peran={sesi.peran} />
-        <main className="min-w-0 flex-1 px-4 pb-24 pt-5 md:px-8 md:pb-10 md:pt-6 print:p-0">{children}</main>
+        <main className="min-w-0 flex-1 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-10 md:pt-6 print:p-0">{children}</main>
       </div>
     </div>
   );

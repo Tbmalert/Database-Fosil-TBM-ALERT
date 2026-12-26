@@ -101,7 +101,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
           <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari nama… (langsung tampil)"
+            placeholder="Cari nama…"
             className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
           />
           {loading && (
@@ -158,7 +158,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] print:border-0 print:shadow-none">
-          <table className="w-full min-w-[64rem] border-collapse text-sm">
+          <table className="w-full min-w-[64rem] border-collapse text-sm" aria-label={`Data angkatan ${tahun}`}>
             <thead>
               <tr className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
                 {KOLOM_TABEL.map((k) => (
