@@ -7,6 +7,7 @@ import { tahunSchema, idSchema, KOLOM, type Anggota } from "@/lib/schema";
 import { TombolHapus } from "@/components/tombol-hapus";
 import { Kembali } from "@/components/kembali";
 import { QrKartu } from "@/components/qr-kartu";
+import { KartuCetak } from "@/components/kartu-cetak";
 import { tautanWa, tampilHp } from "@/lib/hp";
 import { tautanKontak } from "@/lib/tautan-kontak";
 
@@ -66,6 +67,14 @@ export default async function Detail({
 
       <div className="mt-4 flex justify-center rounded-md border border-border p-4 bg-card">
         <QrKartu tahun={tahun} id={id} />
+      </div>
+      <div className="mt-2 text-center">
+        <KartuCetak
+          tahun={tahun}
+          id={id}
+          nama={anggota["Nama Lengkap"]}
+          divisi={anggota["Divisi/Jabatan Terakhir"] || ""}
+        />
       </div>
 
       <dl className="mt-5 divide-y rounded-md border">

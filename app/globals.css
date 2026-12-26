@@ -95,6 +95,13 @@
   li {
     break-inside: avoid;
   }
+  /* Mode kartu: hanya kartu anggota yang dicetak. */
+  body.print-kartu *:not(#kartu-anggota):not(#kartu-anggota *) {
+    display: none !important;
+  }
+  body.print-kartu #kartu-anggota {
+    display: block !important;
+  }
 }
 
 /* Scroll horizontal selalu terlihat tipis (indikasi bisa digeser di HP). */

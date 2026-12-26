@@ -28,6 +28,7 @@ export function FormAnggota({
   const [pesan, setPesan] = useState("");
   const [loading, setLoading] = useState(false);
   const [duplikat, setDuplikat] = useState<{ tahun: string; ID: string; nama: string }[] | null>(null);
+  const [nomorGanda, setNomorGanda] = useState<{ tahun: string; ID: string; nama: string; nomor: string }[] | null>(null);
 
   // Peringatkan bila halaman ditinggalkan dengan isian belum disimpan.
   const kotor = JSON.stringify(nilai) !== JSON.stringify(awal ?? KOSONG);
@@ -43,6 +44,7 @@ export function FormAnggota({
 
   function ubah(k: keyof AnggotaInput, v: string) {
     setDuplikat(null);
+    setNomorGanda(null);
     setNilai((n) => ({ ...n, [k]: v }));
   }
 
@@ -57,9 +59,15 @@ export function FormAnggota({
     setGalat({});
     setLoading(true);
     try {
-      if (!id && !duplikat) {
-        const r = await fetch(`/api/cek-nama?q=${encodeURIComponent(cek.data["Nama Lengkap"])}`);
+      if (!id && !duplikat && !nomorGanda) {
+        const r = await fetch(
+          `/api/cek-nama?q=${encodeURIComponent(cek.data["Nama Lengkap"])}&nomor=${encodeURIComponent(cek.data["Nomor ALERT"] ?? "")}`,
+        );
         const c = await r.json().catch(() => ({}));
+        if (c.nomorAlert?.length) {
+          setNomorGanda(c.nomorAlert);
+          return;
+        }
         if (c.hasil?.length) {
           setDuplikat(c.hasil);
           return;
@@ -129,7 +137,29 @@ export function FormAnggota({
         </p>
       )}
 
-      {duplikat && (
+      {nomorGanda && (
+        <div className="rounded-md border border-destructive/40 bg-destructive/5 p-4" role="alert">
+          <p className="font-semibold text-destructive">Nomor ALERT ini sudah dipakai:</p>
+          <ul className="mt-1 space-y-0.5 text-sm">
+            {nomorGanda.map((d) => (
+              <li key={d.ID}>
+                <span className="angka">{d.tahun}</span> · {d.nama} ·{" "}
+                <span className="angka text-muted-foreground">{d.nomor}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Nomor ALERT seharusnya unik. Periksa lagi, atau perbaiki nomornya.
+          </p>
+          <div className="mt-3">
+            <Button type="button" variant="outline" onClick={() => setNomorGanda(null)}>
+              Perbaiki nomor
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {duplikat && !nomorGanda && (
         <div className="rounded-md border p-4" role="alert">
           <p className="font-semibold">Nama ini sudah ada:</p>
           <ul className="mt-1 space-y-0.5 text-sm">
@@ -153,7 +183,7 @@ export function FormAnggota({
         </div>
       )}
 
-      {!duplikat && (
+      {!duplikat && !nomorGanda && (
         <div className="flex gap-2 pt-2">
           <Button type="submit" disabled={loading}>
             {loading ? "Menyimpan…" : id ? "Simpan perubahan" : "Simpan"}

@@ -55,6 +55,45 @@ function Titik({ warna }: { warna: string }) {
   return <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: warna }} />;
 }
 
+/** Bar chart vertikal SVG murni: pertumbuhan anggota per tahun (urut waktu). */
+function GrafikTahun({ data }: { data: { tahun: string; jumlah: number }[] }) {
+  if (data.length === 0) return null;
+  const maks = Math.max(...data.map((x) => x.jumlah), 1);
+  const T = 120; // tinggi plot px
+  return (
+    <div className="mt-4">
+      <div className="flex items-end gap-1.5" style={{ height: T + 4 }}>
+        {data.map((x, i) => (
+          <Link
+            key={x.tahun}
+            href={`/data/${x.tahun}`}
+            title={`${x.tahun}: ${x.jumlah} anggota`}
+            className="group flex flex-1 flex-col items-center justify-end gap-1"
+          >
+            <span className="angka text-[10px] font-semibold text-muted-foreground opacity-0 transition group-hover:opacity-100">
+              {x.jumlah}
+            </span>
+            <span
+              className="w-full rounded-t-sm transition group-hover:opacity-80"
+              style={{
+                height: `${Math.max((x.jumlah / maks) * T, 2)}px`,
+                backgroundColor: warnaTahun(i),
+              }}
+            />
+          </Link>
+        ))}
+      </div>
+      <div className="mt-1 flex gap-1.5">
+        {data.map((x) => (
+          <span key={x.tahun} className="angka flex-1 text-center text-[9px] text-muted-foreground">
+            {x.tahun.slice(2)}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function KartuStatus({ label, nilai, baik }: { label: string; nilai: string; baik: boolean }) {
   return (
     <div className="flex items-center justify-between rounded-md bg-secondary px-3 py-2">
@@ -154,22 +193,25 @@ export default async function Dashboard() {
           {ringkasan.length === 0 ? (
             <p className="py-8 text-sm text-muted-foreground">Belum ada sheet tahun.</p>
           ) : (
-            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-              <Donut data={ringkasan} />
-              <ul className="grid w-full flex-1 grid-cols-2 gap-x-3 gap-y-1.5 text-sm sm:grid-cols-3">
-                {ringkasan.map((x, i) => (
-                  <li key={x.tahun}>
-                    <Link
-                      href={`/data/${x.tahun}`}
-                      className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-secondary"
-                    >
-                      <Titik warna={warnaTahun(i)} />
-                      <span className="angka text-xs text-muted-foreground sm:text-sm">{x.tahun}</span>
-                      <span className="angka ml-auto text-xs font-semibold sm:text-sm">{x.jumlah}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+            <div className="mt-4">
+              <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
+                <Donut data={ringkasan} />
+                <ul className="grid w-full flex-1 grid-cols-2 gap-x-3 gap-y-1.5 text-sm sm:grid-cols-3">
+                  {ringkasan.map((x, i) => (
+                    <li key={x.tahun}>
+                      <Link
+                        href={`/data/${x.tahun}`}
+                        className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-secondary"
+                      >
+                        <Titik warna={warnaTahun(i)} />
+                        <span className="angka text-xs text-muted-foreground sm:text-sm">{x.tahun}</span>
+                        <span className="angka ml-auto text-xs font-semibold sm:text-sm">{x.jumlah}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <GrafikTahun data={ringkasan} />
             </div>
           )}
         </section>

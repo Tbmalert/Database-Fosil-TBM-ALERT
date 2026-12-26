@@ -9,6 +9,7 @@ import { tautanKontak } from "@/lib/tautan-kontak";
 import { TombolCetak } from "@/components/tombol-cetak";
 import { AksiBaris } from "@/components/aksi-baris";
 import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/toast";
 import type { Anggota, Kolom } from "@/lib/schema";
 
 /** Kolom inti: selalu tampil, juga di layar kecil. */
@@ -52,6 +53,25 @@ type Props = {
  * query berikutnya ambil /api/data/<tahun> tanpa reload halaman).
  */
 export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
+  const toast = useToast();
+  const inputCari = useRef<HTMLInputElement>(null);
+
+  // Shortcut: "/" atau Ctrl/Cmd+K fokus ke kotak cari.
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      const target = e.target as HTMLElement | null;
+      const mengetik =
+        target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
+      if ((e.key === "/" && !mengetik) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k")) {
+        e.preventDefault();
+        inputCari.current?.focus();
+        inputCari.current?.select();
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
   const [q, setQ] = useState(qAwal);
   const [urut, setUrut] = useState<Urutan>(urutAwal);
   const [list, setList] = useState<Anggota[]>(awal);
@@ -167,9 +187,10 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
       <div className="mt-4 flex flex-wrap gap-2 print:hidden">
         <div className="relative flex-1 min-w-[16rem]">
           <input
+            ref={inputCari}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cari nama…"
+            placeholder="Cari nama… ( / )"
             className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm"
           />
           {loading && (
@@ -266,8 +287,9 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                 if (res.ok) {
                   setTerpilih(new Set());
                   setCacheBersih();
+                  toast(`${j.berhasil ?? terpilih.size} data dihapus. Bisa dipulihkan dari Terhapus.`);
                 } else {
-                  alert(j.pesan || "Gagal menghapus");
+                  toast(j.pesan || "Gagal menghapus", "galat");
                 }
               } finally {
                 setBulkLoading(false);

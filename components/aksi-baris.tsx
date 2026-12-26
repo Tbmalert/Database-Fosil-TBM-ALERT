@@ -7,6 +7,7 @@ import { TombolHapus } from "@/components/tombol-hapus";
 import { teksFosil } from "@/lib/teks-fosil";
 import { tautanWa, tautanIg, tautanLine } from "@/lib/tautan-kontak";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/components/toast";
 import type { Anggota } from "@/lib/schema";
 
 /**
@@ -23,10 +24,10 @@ export function AksiBaris({
   bolehTulis: boolean;
 }) {
   const [terbuka, setTerbuka] = useState(false);
-  const [pesan, setPesan] = useState("");
   const [shareBuka, setShareBuka] = useState(false);
   const [modeShare, setModeShare] = useState<"qr" | "teks">("qr");
   const [qrData, setQrData] = useState("");
+  const toast = useToast();
   const jalur = `/data/${tahun}/${a.ID}`;
   const wa = tautanWa(a["Nomor HP"]);
   const ig = tautanIg(a["Instagram"]);
@@ -63,14 +64,12 @@ export function AksiBaris({
       }
     }
     await navigator.clipboard.writeText(`${teks}\n${url}`);
-    setPesan("Tersalin");
-    setTimeout(() => setPesan(""), 1500);
+    toast("Tersalin");
   }
 
   async function salin(teks: string) {
     await navigator.clipboard.writeText(teks);
-    setPesan("Tersalin");
-    setTimeout(() => setPesan(""), 1500);
+    toast("Tersalin");
   }
 
   return (
@@ -152,7 +151,6 @@ export function AksiBaris({
           )}
         </div>
       )}
-      {pesan && <span className="text-xs text-primary">{pesan}</span>}
 
       {/* Popup pilihan share: QR atau teks */}
       {shareBuka && (
