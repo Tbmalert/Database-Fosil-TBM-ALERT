@@ -10,7 +10,7 @@ export { tautanWa } from "./hp";
 /** Instagram: "username" / "@username" / URL penuh → tautan. */
 export function tautanIg(nilai: string | undefined | null): string | null {
   const v = String(nilai ?? "").trim();
-  if (!v) return null;
+  if (!v || v === "—") return null;
   if (/^https?:\/\//i.test(v)) return v;
   return `https://instagram.com/${v.replace(/^@/, "")}`;
 }
@@ -18,7 +18,7 @@ export function tautanIg(nilai: string | undefined | null): string | null {
 /** LINE: "id-user" → tautan profil LINE. */
 export function tautanLine(nilai: string | undefined | null): string | null {
   const v = String(nilai ?? "").trim();
-  if (!v) return null;
+  if (!v || v === "—") return null;
   if (/^https?:\/\//i.test(v)) return v;
   return `https://line.me/R/ti/p/~${encodeURIComponent(v)}`;
 }

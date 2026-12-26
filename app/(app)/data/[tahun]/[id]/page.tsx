@@ -7,6 +7,7 @@ import { tahunSchema, idSchema, KOLOM, type Anggota } from "@/lib/schema";
 import { TombolHapus } from "@/components/tombol-hapus";
 import { Kembali } from "@/components/kembali";
 import { tautanWa, tampilHp } from "@/lib/hp";
+import { tautanKontak } from "@/lib/tautan-kontak";
 
 export default async function Detail({
   params,
@@ -63,14 +64,29 @@ export default async function Detail({
       )}
 
       <dl className="mt-5 divide-y rounded-md border">
-        {KOLOM.filter((k) => k !== "Nama Lengkap").map((k) => (
-          <div key={k} className="grid grid-cols-2 gap-3 px-4 py-3">
-            <dt className="text-sm text-muted-foreground">{k}</dt>
-            <dd className="angka break-words text-sm">
-              {k === "Nomor HP" ? tampilHp(anggota[k]) || "—" : anggota[k] || "—"}
-            </dd>
-          </div>
-        ))}
+        {KOLOM.filter((k) => k !== "Nama Lengkap").map((k) => {
+          const ta = tautanKontak(k, anggota[k]);
+          return (
+            <div key={k} className="grid grid-cols-2 gap-3 px-4 py-3">
+              <dt className="text-sm text-muted-foreground">{k}</dt>
+              <dd className="angka break-words text-sm">
+                {ta ? (
+                  <a
+                    href={ta}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 hover:underline"
+                  >
+                    {k === "Nomor HP" ? tampilHp(anggota[k]) || anggota[k] : anggota[k]}
+                    <span aria-hidden className="text-[10px]">↗</span>
+                  </a>
+                ) : k === "Nomor HP"
+                  ? tampilHp(anggota[k]) || "—"
+                  : anggota[k] || "—"}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </div>
   );

@@ -199,7 +199,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                                     href={ta}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                                    className="inline-flex items-center gap-1 hover:underline"
                                   >
                                     {tampilHp(a[k]) || "—"}
                                     <span aria-hidden className="text-[10px]">↗</span>
@@ -216,7 +216,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                                       href={ta}
                                       target="_blank"
                                       rel="noopener noreferrer"
-                                      className="inline-flex items-center gap-1 font-medium text-primary hover:underline"
+                                      className="inline-flex items-center gap-1 hover:underline"
                                     >
                                       {a[k]}
                                       <span aria-hidden className="text-[10px]">↗</span>
