@@ -20,6 +20,6 @@ export const config = {
   // API tidak lewat middleware: cek sesi dilakukan di dalam route.
   // Manifest & ikon publik supaya browser bisa memasang PWA.
   matcher: [
-    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|icon-192.png|icon-512.png|apple-touch-icon.png).*)",
+    "/((?!api|_next/static|_next/image|favicon.ico|icon.svg|manifest.webmanifest|icon-192.png|icon-512.png|apple-touch-icon.png|tbm.png|tbm-48.png|tbm-96.png).*)",
   ],
 };

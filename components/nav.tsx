@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { bolehKelolaAkun, bolehTulis, type Peran } from "@/lib/roles";
 import { TombolKeluar } from "@/components/tombol-keluar";
@@ -34,9 +35,7 @@ export function Header({ peran, email }: { peran: Peran; email: string }) {
     <header className="sticky top-0 z-20 border-b border-border bg-white print:hidden">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         <Link href="/dashboard" className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">
-            A
-          </span>
+          <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={32} height={32} className="h-8 w-8" />
           <span className="font-headline hidden text-sm font-bold tracking-tight sm:block">
             Fosil ALERT
           </span>

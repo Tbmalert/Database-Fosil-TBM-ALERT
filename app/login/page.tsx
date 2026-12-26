@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { redirect } from "next/navigation";
 import { sesiSekarang } from "@/lib/auth";
 import { FormLogin } from "@/components/form-login";
@@ -16,11 +17,8 @@ export default async function LoginPage() {
       />
       <div className="relative w-full max-w-sm py-2">
         <div className="mb-6 text-center">
-          <Link
-            href="/"
-            className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary text-xl font-bold text-white"
-          >
-            A
+          <Link href="/" className="mx-auto block h-12 w-12">
+            <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={48} height={48} className="h-12 w-12" />
           </Link>
           <h1 className="font-headline mt-3 text-xl font-bold tracking-tight">Database Fosil TBM ALERT</h1>
           <p className="mt-0.5 text-sm text-muted-foreground">Masuk untuk melanjutkan</p>
