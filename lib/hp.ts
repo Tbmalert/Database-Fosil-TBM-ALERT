@@ -16,3 +16,12 @@ export function tautanWa(hp: string): string | null {
   const n = nomorWa(hp);
   return n ? `https://wa.me/${n}` : null;
 }
+
+/** Nomor HP untuk ditampilkan: "81233822776" → "081233822776" (awali 0). */
+export function tampilHp(hp: string | undefined | null): string {
+  const angka = String(hp ?? "").replace(/\D/g, "");
+  if (!angka) return "";
+  if (angka.startsWith("0") || angka.startsWith("62")) return angka;
+  if (angka.startsWith("8") && angka.length >= 9) return "0" + angka;
+  return angka;
+}

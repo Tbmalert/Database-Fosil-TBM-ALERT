@@ -6,7 +6,7 @@ import { bacaTahun, SheetError } from "@/lib/sheets";
 import { tahunSchema, idSchema, KOLOM, type Anggota } from "@/lib/schema";
 import { TombolHapus } from "@/components/tombol-hapus";
 import { Kembali } from "@/components/kembali";
-import { tautanWa } from "@/lib/hp";
+import { tautanWa, tampilHp } from "@/lib/hp";
 
 export default async function Detail({
   params,
@@ -46,7 +46,7 @@ export default async function Detail({
           rel="noopener noreferrer"
           className="mt-3 inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-semibold hover:bg-secondary"
         >
-          WhatsApp {anggota["Nomor HP"]}
+          WhatsApp {tampilHp(anggota["Nomor HP"])}
         </a>
       )}
 
@@ -66,7 +66,9 @@ export default async function Detail({
         {KOLOM.filter((k) => k !== "Nama Lengkap").map((k) => (
           <div key={k} className="grid grid-cols-2 gap-3 px-4 py-3">
             <dt className="text-sm text-muted-foreground">{k}</dt>
-            <dd className="angka break-words text-sm">{anggota[k] || "—"}</dd>
+            <dd className="angka break-words text-sm">
+              {k === "Nomor HP" ? tampilHp(anggota[k]) || "—" : anggota[k] || "—"}
+            </dd>
           </div>
         ))}
       </dl>

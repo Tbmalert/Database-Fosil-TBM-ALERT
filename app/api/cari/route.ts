@@ -1,5 +1,6 @@
 import { sesiApi } from "@/lib/auth";
 import { daftarTahun, bacaBanyakTahun, SheetError } from "@/lib/sheets";
+import { tampilHp } from "@/lib/hp";
 
 /** GET /api/cari?q= → cari nama di semua tahun (semua peran). */
 export async function GET(req: Request) {
@@ -25,7 +26,7 @@ export async function GET(req: Request) {
             ID: a.ID,
             nama: a["Nama Lengkap"],
             ket: [a["Nama Panggilan"], a["Homebase coas saat ini"]].filter(Boolean).join(" · "),
-            hp: a["Nomor HP"] ?? "",
+            hp: tampilHp(a["Nomor HP"]),
           })),
       }))
       .filter((x) => x.anggota.length > 0);

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
-import { tautanWa } from "@/lib/hp";
+import { tautanWa, tampilHp } from "@/lib/hp";
 
 type Hasil = {
   tahun: string;
@@ -105,7 +105,7 @@ export function CariLive({ awal }: { awal: string }) {
                             {a.ket || "—"}
                           </span>
                         </span>
-                        <span className="angka shrink-0 text-sm text-muted-foreground">{a.hp}</span>
+                        <span className="angka shrink-0 text-sm text-muted-foreground">{tampilHp(a.hp)}</span>
                       </Link>
                       {wa && (
                         <a

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { URUTAN, type Urutan } from "@/lib/urutan";
+import { tampilHp } from "@/lib/hp";
 import { TombolCetak } from "@/components/tombol-cetak";
 import { AksiBaris } from "@/components/aksi-baris";
 import { Button } from "@/components/ui/button";
@@ -189,7 +190,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                         </Link>
                       ) : (
                         <span className={cn("text-muted-foreground", (k === "Nomor HP" || k === "Nomor ALERT") && "angka")}>
-                          {a[k] || "—"}
+                          {k === "Nomor HP" ? tampilHp(a[k]) || "—" : a[k] || "—"}
                         </span>
                       )}
                     </td>
