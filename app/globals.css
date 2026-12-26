@@ -4,26 +4,25 @@
 
 @layer base {
   :root {
-    /* DocuForge design system (designmd.ai/chef/docuforge)
-       Primary #2563EB, Secondary #7C3AED, Tertiary #6B7280,
-       Background #FAFAFA, Surface #FFFFFF */
+    /* DocuForge design system — aksen logo TBM #ED5D4A.
+       Primary #ED5D4A, Background #FAFAFA, Surface #FFFFFF */
     --background: 0 0% 98%; /* #FAFAFA */
     --foreground: 240 10% 3.5%; /* #09090B */
     --card: 0 0% 100%; /* #FFFFFF */
     --card-foreground: 240 10% 3.5%;
-    --primary: 221 83% 53%; /* #2563EB */
+    --primary: 4 81% 61%; /* #ED5D4A */
     --primary-foreground: 0 0% 100%;
     --secondary: 240 5% 96%; /* #F4F4F5 */
     --secondary-foreground: 240 4% 35%; /* #52525B */
     --muted: 240 5% 96%;
     --muted-foreground: 240 4% 46%; /* #71717A */
-    --accent: 217 91% 95%; /* #EFF6FF */
-    --accent-foreground: 221 83% 45%; /* #1D4ED8 */
+    --accent: 4 81% 95%; /* merah pucat */
+    --accent-foreground: 4 81% 45%; /* merah gelap */
     --destructive: 0 72% 51%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
     --border: 240 6% 90%; /* #E4E4E7 */
     --input: 240 6% 90%;
-    --ring: 221 83% 53%;
+    --ring: 4 81% 61%;
     --radius: 8px;
   }
 
@@ -32,19 +31,19 @@
     --foreground: 0 0% 98%; /* #FAFAFA */
     --card: 240 6% 10%; /* #18181B */
     --card-foreground: 0 0% 98%;
-    --primary: 217 91% 60%; /* #3B82F6 */
+    --primary: 4 81% 65%; /* #ED5D4A terang untuk dark */
     --primary-foreground: 0 0% 100%;
     --secondary: 240 4% 16%;
     --secondary-foreground: 240 5% 65%;
     --muted: 240 4% 16%;
     --muted-foreground: 240 5% 65%;
-    --accent: 221 60% 16%;
-    --accent-foreground: 217 91% 72%;
+    --accent: 4 60% 16%;
+    --accent-foreground: 4 91% 72%;
     --destructive: 0 72% 56%;
     --destructive-foreground: 0 0% 100%;
     --border: 240 4% 22%;
     --input: 240 4% 22%;
-    --ring: 217 91% 60%;
+    --ring: 4 81% 65%;
   }
 
   * {

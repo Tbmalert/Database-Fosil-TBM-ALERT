@@ -71,7 +71,7 @@ export default async function Landing() {
           </nav>
           <Link
             href={masuk}
-            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#ED5D4A]"
           >
             {sesi ? "Buka dashboard" : "Masuk"}
           </Link>
@@ -83,7 +83,7 @@ export default async function Landing() {
         <div
           aria-hidden
           className="pointer-events-none absolute left-1/2 top-[-20rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full opacity-[0.07] blur-3xl"
-          style={{ background: "radial-gradient(closest-side, #2563EB, transparent)" }}
+          style={{ background: "radial-gradient(closest-side, #ED5D4A, transparent)" }}
         />
         <div className="container relative flex flex-col items-center py-14 text-center md:py-20">
           <span className="rounded-full border border-border bg-secondary px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
@@ -100,7 +100,7 @@ export default async function Landing() {
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href={masuk}
-              className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+              className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#ED5D4A]"
             >
               {sesi ? "Buka dashboard" : "Masuk ke database"}
             </Link>
@@ -215,7 +215,7 @@ export default async function Landing() {
         </p>
         <Link
           href={masuk}
-          className="mt-8 inline-block rounded-md bg-primary px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+          className="mt-8 inline-block rounded-md bg-primary px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#ED5D4A]"
         >
           {sesi ? "Buka dashboard" : "Masuk sekarang"}
         </Link>

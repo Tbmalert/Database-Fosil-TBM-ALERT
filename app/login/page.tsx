@@ -13,7 +13,7 @@ export default async function LoginPage() {
       <div
         aria-hidden
         className="pointer-events-none absolute left-1/2 top-[-18rem] h-[32rem] w-[52rem] -translate-x-1/2 rounded-full opacity-[0.08] blur-3xl"
-        style={{ background: "radial-gradient(closest-side, #2563EB, transparent)" }}
+        style={{ background: "radial-gradient(closest-side, #ED5D4A, transparent)" }}
       />
       <div className="relative w-full max-w-sm py-2">
         <div className="mb-6 text-center">

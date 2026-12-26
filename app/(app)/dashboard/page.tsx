@@ -6,7 +6,7 @@ import { kesehatanDashboard } from "@/lib/kesehatan";
 
 /** Palet warna donut per tahun (berputar bila tahunnya lebih banyak). */
 const WARNA = [
-  "#2563EB", "#0891B2", "#059669", "#65A30D", "#D97706",
+  "#ED5D4A", "#0891B2", "#059669", "#65A30D", "#D97706",
   "#DC2626", "#DB2777", "#7C3AED", "#4F46E5", "#0D9488",
 ];
 
@@ -94,7 +94,7 @@ export default async function Dashboard() {
         </div>
         <Link
           href="/cari"
-          className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
+          className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#ED5D4A]"
         >
           Cari anggota
         </Link>
