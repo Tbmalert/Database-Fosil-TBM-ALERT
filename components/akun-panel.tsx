@@ -12,6 +12,8 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
   const [pesan, setPesan] = useState("");
   const [galat, setGalat] = useState("");
   const [baru, setBaru] = useState({ username: "", password: "", peran: "admin" });
+  const [pwMassal, setPwMassal] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
 
   async function kirim(method: "POST" | "PATCH", body: unknown) {
     setPesan("");
@@ -81,6 +83,46 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
         </div>
         <Button type="submit">Buat akun</Button>
       </form>
+
+      {/* Reset massal password akun ALERT */}
+      <details className="rounded-md border border-border p-3">
+        <summary className="cursor-pointer text-sm font-semibold">
+          Reset password semua akun ALERT
+        </summary>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Input
+            placeholder="Password baru (min. 8)"
+            value={pwMassal}
+            onChange={(e) => setPwMassal(e.target.value)}
+            className="h-9 max-w-[14rem]"
+          />
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={resetLoading || pwMassal.length < 8}
+            onClick={async () => {
+              if (!confirm(`Reset password SEMUA akun ALERT ke "${pwMassal}"?`)) return;
+              setResetLoading(true);
+              try {
+                const res = await fetch("/api/akun/reset-alert", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ password: pwMassal }),
+                });
+                const j = await res.json().catch(() => ({}));
+                if (res.ok) {
+                  setPesan(`${j.direset} akun ALERT direset.`);
+                  setPwMassal("");
+                } else setGalat(j.pesan || "Gagal");
+              } finally {
+                setResetLoading(false);
+              }
+            }}
+          >
+            {resetLoading ? "Mereset…" : "Reset massal"}
+          </Button>
+        </div>
+      </details>
 
       {galat && <p className="text-sm text-destructive">{galat}</p>}
       {pesan && <p className="text-sm text-green-700">{pesan}</p>}

@@ -170,7 +170,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Cari nama…"
-            className="h-10 w-full rounded-md border border-input bg-white px-3 text-sm"
+            className="h-10 w-full rounded-md border border-input bg-card px-3 text-sm"
           />
           {loading && (
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -181,7 +181,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
         <select
           value={urut}
           onChange={(e) => setUrut(e.target.value as Urutan)}
-          className="h-10 rounded-md border border-input bg-white px-3 text-sm"
+          className="h-10 rounded-md border border-input bg-card px-3 text-sm"
           aria-label="Urutkan"
         >
           {URUTAN.map((u) => (
@@ -193,7 +193,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
         <select
           value={jk}
           onChange={(e) => setJk(e.target.value)}
-          className="h-10 rounded-md border border-input bg-white px-2 text-sm"
+          className="h-10 rounded-md border border-input bg-card px-2 text-sm"
           aria-label="Filter jenis kelamin"
         >
           <option value="">Semua gender</option>
@@ -203,7 +203,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
         <select
           value={divisi}
           onChange={(e) => setDivisi(e.target.value)}
-          className="h-10 max-w-[10rem] rounded-md border border-input bg-white px-2 text-sm"
+          className="h-10 max-w-[10rem] rounded-md border border-input bg-card px-2 text-sm"
           aria-label="Filter divisi"
         >
           <option value="">Semua divisi</option>
@@ -233,6 +233,11 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
             </Button>
           </a>
         )}
+        <a href={`/api/kartu?tahun=${tahun}`} target="_blank" rel="noopener noreferrer">
+          <Button variant="outline" size="sm">
+            Kartu
+          </Button>
+        </a>
         {bolehTulis && (
           <Link href={`/data/${tahun}/tambah`}>
             <Button size="sm">Tambah</Button>
@@ -283,7 +288,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
           {q ? `Nama “${q}” tidak ditemukan.` : "Belum ada data di tahun ini."}
         </p>
       ) : (
-        <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] print:border-0 print:shadow-none">
+        <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] print:border-0 print:shadow-none">
           <table className="w-full min-w-[34rem] border-collapse text-xs sm:text-sm" aria-label={`Data angkatan ${tahun}`}>
             <thead>
               <tr className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
@@ -345,7 +350,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                       className={cn(
                         "truncate px-2 py-2 sm:px-3",
                         k === "Nama Lengkap"
-                          ? "sticky left-0 z-10 max-w-[6rem] bg-white hover:bg-secondary/60 sm:max-w-[12rem]"
+                          ? "sticky left-0 z-10 max-w-[6rem] bg-card hover:bg-secondary/60 sm:max-w-[12rem]"
                           : k === "Divisi/Jabatan Terakhir"
                             ? "max-w-[8rem]"
                             : "max-w-[9rem]",

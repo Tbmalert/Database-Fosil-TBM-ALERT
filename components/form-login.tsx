@@ -71,7 +71,7 @@ export function FormLogin() {
   }
 
   return (
-    <form onSubmit={masuk} className="space-y-3.5 rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+    <form onSubmit={masuk} className="space-y-3.5 rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
       {/* Pilih mode login */}
       <div className="grid grid-cols-2 gap-1 rounded-md border border-border p-1">
         {(["alert", "admin"] as const).map((m) => (

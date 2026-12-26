@@ -8,17 +8,18 @@ type Tab = (typeof TAB)[number];
 export default async function Log({
   searchParams,
 }: {
-  searchParams: Promise<{ jenis?: string }>;
+  searchParams: Promise<{ jenis?: string; oleh?: string }>;
 }) {
   const sesi = await wajibSesi();
   if (!bolehKelolaAkun(sesi.peran)) {
     return <p className="text-sm text-muted-foreground">Halaman ini hanya untuk super admin.</p>;
   }
 
-  const { jenis: jenisParam } = await searchParams;
+  const { jenis: jenisParam, oleh: olehParam } = await searchParams;
   const jenis: Tab = (TAB as readonly string[]).includes(jenisParam ?? "")
     ? (jenisParam as Tab)
     : "semua";
+  const kunciOleh = (olehParam ?? "").trim().toLowerCase();
 
   let list;
   try {
@@ -27,7 +28,11 @@ export default async function Log({
     const pesan = e instanceof SheetError ? e.message : "Data gagal dimuat";
     return <p className="text-sm text-destructive">{pesan}</p>;
   }
-  const tersaring = jenis === "semua" ? list : list.filter((l) => l.jenis === jenis);
+  const tersaring = list.filter(
+    (l) =>
+      (jenis === "semua" || l.jenis === jenis) &&
+      (!kunciOleh || l.oleh.toLowerCase().includes(kunciOleh))
+  );
 
   return (
     <div className="max-w-3xl">
@@ -50,6 +55,23 @@ export default async function Log({
           </a>
         ))}
       </nav>
+
+      {/* Filter pengguna */}
+      <form className="mt-3 flex gap-2" action="/log">
+        <input type="hidden" name="jenis" value={jenis} />
+        <input
+          name="oleh"
+          defaultValue={olehParam ?? ""}
+          placeholder="Filter pengguna…"
+          className="h-10 flex-1 rounded-md border border-input bg-card px-3 text-sm"
+        />
+        <button
+          type="submit"
+          className="h-10 rounded-md border border-primary bg-card px-4 text-sm font-semibold text-primary transition hover:bg-accent"
+        >
+          Filter
+        </button>
+      </form>
 
       {tersaring.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>

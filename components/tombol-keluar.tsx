@@ -11,7 +11,7 @@ export function TombolKeluar({ gelap = false }: { gelap?: boolean }) {
       variant="outline"
       size="sm"
       className={cn(
-        "border-white/20 bg-transparent text-white/80 hover:bg-white/10 hover:text-white",
+        "border-white/20 bg-transparent text-white/80 hover:bg-card/10 hover:text-white",
         !gelap && "border-border bg-card text-foreground hover:bg-secondary"
       )}
       onClick={async () => {

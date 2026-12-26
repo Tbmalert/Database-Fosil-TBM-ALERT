@@ -27,6 +27,26 @@
     --radius: 8px;
   }
 
+  .dark {
+    --background: 240 10% 4%; /* #09090B */
+    --foreground: 0 0% 98%; /* #FAFAFA */
+    --card: 240 6% 10%; /* #18181B */
+    --card-foreground: 0 0% 98%;
+    --primary: 217 91% 60%; /* #3B82F6 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 4% 16%;
+    --secondary-foreground: 240 5% 65%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 240 5% 65%;
+    --accent: 221 60% 16%;
+    --accent-foreground: 217 91% 72%;
+    --destructive: 0 72% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 4% 22%;
+    --input: 240 4% 22%;
+    --ring: 217 91% 60%;
+  }
+
   * {
     @apply border-border;
   }

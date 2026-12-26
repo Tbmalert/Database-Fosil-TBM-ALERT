@@ -15,6 +15,7 @@ export type Kesehatan = {
   uptime: string;
   node: string;
   duplikat: { jenis: "nama" | "nomor"; nilai: string; lokasi: string[] }[];
+  logTerbaru: { waktu: string; oleh: string; aksi: string; keterangan: string }[];
 };
 
 function formatUptime(detik: number): string {
@@ -37,6 +38,7 @@ export async function kesehatanDashboard(): Promise<Kesehatan> {
     uptime: formatUptime(process.uptime()),
     node: process.version.replace("v", ""),
     duplikat: [],
+    logTerbaru: [],
   };
   try {
     const tahun = await daftarTahun();
@@ -67,6 +69,12 @@ export async function kesehatanDashboard(): Promise<Kesehatan> {
     const [terhapus, log] = await Promise.all([daftarTerhapus(), daftarLog()]);
     out.terhapus = terhapus.length;
     out.log = log.length;
+    out.logTerbaru = log.slice(0, 5).map((l) => ({
+      waktu: l.waktu,
+      oleh: l.oleh,
+      aksi: l.aksi,
+      keterangan: l.keterangan,
+    }));
   } catch {
     // sheet bantu belum dibuat: biarkan 0
   }

@@ -58,7 +58,7 @@ export default async function Landing() {
   return (
     <main className="min-h-screen bg-background text-foreground">
       {/* Navbar */}
-      <header className="sticky top-0 z-20 border-b border-border bg-white/85 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-border bg-card/85 backdrop-blur">
         <div className="container flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
             <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={36} height={36} className="h-9 w-9" />
@@ -106,15 +106,15 @@ export default async function Landing() {
             </Link>
             <a
               href="#fitur"
-              className="rounded-md border border-primary bg-white px-6 py-3 text-sm font-semibold text-primary transition hover:bg-accent"
+              className="rounded-md border border-primary bg-card px-6 py-3 text-sm font-semibold text-primary transition hover:bg-accent"
             >
               Lihat fitur
             </a>
           </div>
 
           {/* Mockup dashboard */}
-          <div className="mt-14 w-full max-w-3xl rounded-2xl border border-border bg-white p-2 shadow-[0_4px_12px_rgba(0,0,0,0.06)]">
-            <div className="relative overflow-hidden rounded-xl border border-border bg-white p-4 text-left">
+          <div className="mt-14 w-full max-w-3xl rounded-2xl border border-border bg-card p-2 shadow-[0_4px_12px_rgba(0,0,0,0.06)]">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 text-left">
               <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent" />
               <div className="flex items-center gap-1.5 pb-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
@@ -139,7 +139,7 @@ export default async function Landing() {
                   ["2015", "████████████████", "230"],
                   ["2022", "██████████████████████", "318"],
                 ].map(([t, bar, n]) => (
-                  <div key={t} className="flex items-center gap-3 rounded-md border border-border bg-white px-3 py-2">
+                  <div key={t} className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2">
                     <span className="angka w-10 text-xs font-semibold">{t}</span>
                     <span className="flex-1 text-[10px] tracking-tighter text-primary">{bar}</span>
                     <span className="angka text-xs text-muted-foreground">{n}</span>
@@ -152,7 +152,7 @@ export default async function Landing() {
       </section>
 
       {/* Statistik */}
-      <section className="border-y border-border bg-white">
+      <section className="border-y border-border bg-card">
         <div className="container grid grid-cols-3 divide-x divide-border">
           {STATISTIK.map((s) => (
             <div key={s.label} className="px-4 py-8 text-center">
@@ -175,7 +175,7 @@ export default async function Landing() {
           {FITUR.map((f) => (
             <div
               key={f.judul}
-              className="rounded-lg border border-border bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
+              className="rounded-lg border border-border bg-card p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-primary">
                 {f.ikon}
@@ -188,7 +188,7 @@ export default async function Landing() {
       </section>
 
       {/* Cara kerja */}
-      <section id="cara" className="border-t border-border bg-white py-20 md:py-28">
+      <section id="cara" className="border-t border-border bg-card py-20 md:py-28">
         <div className="container">
           <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Tiga langkah, langsung terhubung</h2>
           <div className="mt-10 grid gap-8 md:grid-cols-3">
@@ -222,7 +222,7 @@ export default async function Landing() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-border bg-white py-10">
+      <footer className="border-t border-border bg-card py-10">
         <div className="container flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
           <p>© {new Date().getFullYear()} Database Fosil TBM ALERT</p>
           <p>Dibuat untuk alumni, dikelola dengan hati.</p>

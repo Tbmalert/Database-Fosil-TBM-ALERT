@@ -69,7 +69,7 @@ export default async function DaftarData({
               "angka flex min-h-9 shrink-0 items-center rounded-full border px-3 text-sm " +
               (t === tahun
                 ? "border-primary bg-primary font-semibold text-white"
-                : "border-border bg-white text-foreground hover:bg-secondary")
+                : "border-border bg-card text-foreground hover:bg-secondary")
             }
           >
             {t}

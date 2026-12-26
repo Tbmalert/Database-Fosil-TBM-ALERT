@@ -95,7 +95,7 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
           value={q}
           onChange={(e) => setQ(e.target.value)}
           placeholder="Cari tahun atau nama…"
-          className="h-11 w-full rounded-md border border-input bg-white px-3 text-base"
+          className="h-11 w-full rounded-md border border-input bg-card px-3 text-base"
         />
         {loading && (
           <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
@@ -106,7 +106,7 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
 
       {/* Hasil pencarian nama */}
       {q.trim().length >= 2 && detail.length > 0 && (
-        <div className="mt-3 rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="mt-3 rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <p className="angka px-4 pt-3 text-xs text-muted-foreground">
             {detail.length} anggota cocok
           </p>
@@ -134,7 +134,7 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
             <Link
               key={x.tahun}
               href={`/data/${x.tahun}`}
-              className="group rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-primary/40 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
+              className="group rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-primary/40 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
             >
               <div className="flex items-start justify-between">
                 <p className="angka font-headline text-2xl font-bold tracking-tight">{x.tahun}</p>

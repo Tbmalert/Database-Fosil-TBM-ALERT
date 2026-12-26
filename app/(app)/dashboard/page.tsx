@@ -102,7 +102,7 @@ export default async function Dashboard() {
 
       {/* KPI cards */}
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Total anggota</p>
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5 text-primary/40" aria-hidden>
@@ -114,7 +114,7 @@ export default async function Dashboard() {
           <p className="angka mt-2 text-3xl font-bold tracking-tight">{total}</p>
           <p className="mt-1 text-xs text-muted-foreground">di {ringkasan.length} tahun angkatan</p>
         </div>
-        <div className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Angkatan terbaru</p>
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5 text-primary/40" aria-hidden>
@@ -128,7 +128,7 @@ export default async function Dashboard() {
             {ringkasan.length ? `${ringkasan[ringkasan.length - 1].jumlah} anggota terdaftar` : "belum ada data"}
           </p>
         </div>
-        <div className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Ulang tahun {namaBulan(bulan)}</p>
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5 text-primary/40" aria-hidden>
@@ -144,7 +144,7 @@ export default async function Dashboard() {
       {/* Donut + ulang tahun */}
       <div className="mt-4 grid gap-4 lg:grid-cols-5">
         {/* Donut per tahun */}
-        <section className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
+        <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
           <div className="flex items-center justify-between">
             <h2 className="font-headline text-base font-semibold">Komposisi anggota per tahun</h2>
             <Link href="/data" className="tautan text-xs">
@@ -175,7 +175,7 @@ export default async function Dashboard() {
         </section>
 
         {/* Ulang tahun */}
-        <section className="rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
+        <section className="rounded-lg border border-border bg-card shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
           <div className="flex items-center justify-between px-5 py-3.5">
             <h2 className="font-headline text-sm font-semibold">Ulang tahun {namaBulan(bulan)}</h2>
             <span className="angka rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
@@ -223,7 +223,7 @@ export default async function Dashboard() {
 
       {/* Kesehatan + runtime */}
       <div className="mt-4 grid gap-4 lg:grid-cols-5">
-        <section className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
+        <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
           <h2 className="font-headline text-base font-semibold">Kesehatan database</h2>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             <KartuStatus label="Google Sheets" nilai={kesehatan.sheets} baik={kesehatan.sheets === "terhubung"} />
@@ -238,7 +238,7 @@ export default async function Dashboard() {
           )}
         </section>
 
-        <section className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
+        <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
           <h2 className="font-headline text-base font-semibold">Runtime</h2>
           <div className="mt-3 grid gap-2">
             <KartuStatus label="Status server" nilai="berjalan" baik />
@@ -251,8 +251,35 @@ export default async function Dashboard() {
         </section>
       </div>
 
+      {/* Log terbaru */}
+      <section className="mt-4 rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+        <div className="flex items-center justify-between">
+          <h2 className="font-headline text-base font-semibold">Aktivitas terakhir</h2>
+          <Link href="/log" className="tautan text-xs">
+            Lihat semua
+          </Link>
+        </div>
+        {kesehatan.logTerbaru.length === 0 ? (
+          <p className="mt-2 text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>
+        ) : (
+          <ul className="mt-2 space-y-1.5">
+            {kesehatan.logTerbaru.map((l, i) => (
+              <li key={`${l.waktu}-${i}`} className="flex items-baseline justify-between gap-3 text-sm">
+                <span className="min-w-0 truncate">
+                  <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                    {l.aksi}
+                  </span>{" "}
+                  {l.keterangan || l.oleh}
+                </span>
+                <span className="angka shrink-0 text-xs text-muted-foreground">{l.waktu}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
       {/* Duplikat data */}
-      <section className="mt-4 rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+      <section className="mt-4 rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
         <div className="flex items-center justify-between">
           <h2 className="font-headline text-base font-semibold">Deteksi duplikat</h2>
           <span className="angka text-xs text-muted-foreground">

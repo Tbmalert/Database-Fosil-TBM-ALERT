@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { bolehKelolaAkun, bolehTulis, type Peran } from "@/lib/roles";
 import { TombolKeluar } from "@/components/tombol-keluar";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { cn } from "@/lib/utils";
 
 /**
@@ -40,7 +41,7 @@ function menuUntuk(peran: Peran) {
 
 export function Header({ peran, email }: { peran: Peran; email: string }) {
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-white print:hidden">
+    <header className="sticky top-0 z-20 border-b border-border bg-card print:hidden">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
         <Link href="/dashboard" className="flex items-center gap-2.5">
           <Image src="/tbm-48.png" alt="Logo TBM ALERT" width={32} height={32} className="h-8 w-8" />
@@ -49,12 +50,16 @@ export function Header({ peran, email }: { peran: Peran; email: string }) {
           </span>
         </Link>
         <div className="flex items-center gap-3 md:hidden">
+          <ThemeToggle />
           <span className="max-w-[9rem] truncate text-xs text-muted-foreground">{email}</span>
           <TombolKeluar />
         </div>
-        <span className="hidden max-w-[16rem] truncate text-xs text-muted-foreground md:block">
-          {email} · {peran}
-        </span>
+        <div className="hidden items-center gap-3 md:flex">
+          <ThemeToggle />
+          <span className="hidden max-w-[16rem] truncate text-xs text-muted-foreground md:block">
+            {email} · {peran}
+          </span>
+        </div>
       </div>
     </header>
   );
@@ -73,7 +78,7 @@ function NavBawah({ peran }: { peran: Peran }) {
     <>
       <nav
         aria-label="Menu utama"
-        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-white pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-border bg-card pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
         {utama.map(({ href, short, icon: Icon }) => (
           <Link
@@ -115,7 +120,7 @@ function NavBawah({ peran }: { peran: Peran }) {
             role="dialog"
             aria-modal="true"
             aria-label="Menu lainnya"
-            className="absolute inset-x-0 bottom-0 max-h-full overflow-y-auto rounded-t-xl border-t border-border bg-white p-3 pb-4 shadow-2xl"
+            className="absolute inset-x-0 bottom-0 max-h-full overflow-y-auto rounded-t-xl border-t border-border bg-card p-3 pb-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-2 flex items-center justify-between px-1">
@@ -165,7 +170,7 @@ export function Nav({ peran }: { peran: Peran }) {
   return (
     <>
       {/* Desktop: sidebar */}
-      <aside className="hidden w-52 shrink-0 border-r border-border bg-white px-2 py-4 md:block print:hidden">
+      <aside className="hidden w-52 shrink-0 border-r border-border bg-card px-2 py-4 md:block print:hidden">
         <nav className="space-y-0.5">
           {tampil.map(({ href, label, icon: Icon }) => (
             <Link

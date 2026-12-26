@@ -66,7 +66,7 @@ export function AksiBaris({
         ⋮
       </Button>
       {terbuka && (
-        <div className="absolute right-0 top-full z-10 mt-1 w-44 rounded-md border border-border bg-white py-1 shadow-[0_4px_12px_rgba(0,0,0,0.10)]">
+        <div className="absolute right-0 top-full z-10 mt-1 w-44 rounded-md border border-border bg-card py-1 shadow-[0_4px_12px_rgba(0,0,0,0.10)]">
           <Link
             href={`/data/${tahun}/${a.ID}/edit`}
             className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
