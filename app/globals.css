@@ -4,26 +4,27 @@
 
 @layer base {
   :root {
-    /* design.md: hitam #000, oranye #ED5D3A, oranye tua #B93F1F,
-       putih #FFF, garis #D9D9D9, bahaya #A8261D */
-    --background: 0 0% 100%;
-    --foreground: 0 0% 0%;
-    --card: 0 0% 100%;
-    --card-foreground: 0 0% 0%;
-    --primary: 12 83% 58%; /* #ED5D3A */
-    --primary-foreground: 0 0% 0%;
-    --secondary: 0 0% 96%;
-    --secondary-foreground: 0 0% 0%;
-    --muted: 0 0% 96%;
-    --muted-foreground: 0 0% 35%;
-    --accent: 12 83% 96%;
-    --accent-foreground: 12 71% 42%; /* #B93F1F */
-    --destructive: 4 71% 39%; /* #A8261D */
+    /* DocuForge design system (designmd.ai/chef/docuforge)
+       Primary #2563EB, Secondary #7C3AED, Tertiary #6B7280,
+       Background #FAFAFA, Surface #FFFFFF */
+    --background: 0 0% 98%; /* #FAFAFA */
+    --foreground: 240 10% 3.5%; /* #09090B */
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 240 10% 3.5%;
+    --primary: 221 83% 53%; /* #2563EB */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 5% 96%; /* #F4F4F5 */
+    --secondary-foreground: 240 4% 35%; /* #52525B */
+    --muted: 240 5% 96%;
+    --muted-foreground: 240 4% 46%; /* #71717A */
+    --accent: 217 91% 95%; /* #EFF6FF */
+    --accent-foreground: 221 83% 45%; /* #1D4ED8 */
+    --destructive: 0 72% 51%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 85%; /* #D9D9D9 */
-    --input: 0 0% 85%;
-    --ring: 12 83% 58%;
-    --radius: 6px;
+    --border: 240 6% 90%; /* #E4E4E7 */
+    --input: 240 6% 90%;
+    --ring: 221 83% 53%;
+    --radius: 8px;
   }
 
   * {
@@ -32,15 +33,18 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: "Source Sans 3", system-ui, sans-serif;
+    font-family: "Inter", system-ui, sans-serif;
     font-size: 16px;
+    line-height: 1.7;
     -webkit-tap-highlight-color: transparent;
   }
 
   h1,
   h2,
-  h3 {
-    letter-spacing: -0.01em;
+  h3,
+  h4 {
+    font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+    letter-spacing: 0.01em;
   }
 }
 
@@ -50,6 +54,11 @@
   }
   .angka {
     font-variant-numeric: tabular-nums;
+  }
+  /* Kode & nomor: Fira Code 14px minimum (aturan DocuForge). */
+  .kode {
+    font-family: "Fira Code", ui-monospace, monospace;
+    font-size: 14px;
   }
 }
 

@@ -8,9 +8,12 @@ export function TombolKeluar({ gelap = false }: { gelap?: boolean }) {
   const router = useRouter();
   return (
     <Button
-      variant={gelap ? "ghost" : "outline"}
+      variant="outline"
       size="sm"
-      className={cn(gelap && "text-white/80 hover:bg-white/10 hover:text-white")}
+      className={cn(
+        "border-white/20 bg-transparent text-white/80 hover:bg-white/10 hover:text-white",
+        !gelap && "border-border bg-card text-foreground hover:bg-secondary"
+      )}
       onClick={async () => {
         await fetch("/api/keluar", { method: "POST" });
         router.replace("/login");

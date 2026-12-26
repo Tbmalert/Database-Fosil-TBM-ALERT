@@ -52,27 +52,27 @@ const STATISTIK = [
 
 export default async function Landing() {
   const sesi = await sesiSekarang();
-  const masuk = sesi ? "/" : "/login";
+  const masuk = sesi ? "/dashboard" : "/login";
 
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="min-h-screen bg-background text-foreground">
       {/* Navbar */}
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-black/80 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-border bg-white/85 backdrop-blur">
         <div className="container flex h-16 items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-bold text-black">
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-lg font-bold text-white">
               A
             </span>
-            <span className="text-sm font-semibold tracking-tight">Fosil ALERT</span>
+            <span className="font-headline text-sm font-bold tracking-tight">Fosil ALERT</span>
           </Link>
-          <nav className="hidden items-center gap-7 text-sm text-white/70 md:flex">
-            <a href="#fitur" className="transition hover:text-white">Fitur</a>
-            <a href="#cara" className="transition hover:text-white">Cara kerja</a>
-            <a href="#mulai" className="transition hover:text-white">Mulai</a>
+          <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+            <a href="#fitur" className="transition hover:text-primary">Fitur</a>
+            <a href="#cara" className="transition hover:text-primary">Cara kerja</a>
+            <a href="#mulai" className="transition hover:text-primary">Mulai</a>
           </nav>
           <Link
             href={masuk}
-            className="rounded-md bg-white px-4 py-2 text-sm font-semibold text-black transition hover:bg-white/85"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
           >
             {sesi ? "Buka dashboard" : "Masuk"}
           </Link>
@@ -83,42 +83,40 @@ export default async function Landing() {
       <section className="relative overflow-hidden">
         <div
           aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[-20rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full opacity-25 blur-3xl"
-          style={{ background: "radial-gradient(closest-side, #ED5D3A, transparent)" }}
+          className="pointer-events-none absolute left-1/2 top-[-20rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full opacity-[0.07] blur-3xl"
+          style={{ background: "radial-gradient(closest-side, #2563EB, transparent)" }}
         />
         <div className="container relative flex flex-col items-center py-14 text-center md:py-20">
-          <span className="rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-medium text-white/70">
+          <span className="rounded-full border border-border bg-secondary px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
             Database alumni TBM ALERT
           </span>
-          <h1 className="mt-5 max-w-3xl text-3xl font-bold leading-[1.08] tracking-tight text-white sm:text-4xl md:text-6xl">
+          <h1 className="mt-5 max-w-3xl text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl md:text-[2.5rem]">
             Temuan lama, terjaga{" "}
-            <span className="bg-gradient-to-r from-primary to-[#F7B267] bg-clip-text text-transparent">
-              selamanya
-            </span>
+            <span className="text-primary">selamanya</span>
           </h1>
-          <p className="mt-4 max-w-xl text-base text-white/65 sm:text-lg">
+          <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
             Satu tempat untuk mencari, menghubungi, dan merawat data anggota TBM ALERT dari
             tahun ke tahun. Rapi, aman, dan bisa diakses dari mana saja.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link
               href={masuk}
-              className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-black transition hover:bg-[#F97455]"
+              className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
             >
               {sesi ? "Buka dashboard" : "Masuk ke database"}
             </Link>
             <a
               href="#fitur"
-              className="rounded-md border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white/85 transition hover:bg-white/10"
+              className="rounded-md border border-primary bg-white px-6 py-3 text-sm font-semibold text-primary transition hover:bg-accent"
             >
               Lihat fitur
             </a>
           </div>
 
           {/* Mockup dashboard */}
-          <div className="mt-14 w-full max-w-3xl rounded-xl border border-white/10 bg-white/[0.03] p-2 shadow-2xl shadow-black/60">
-            <div className="relative overflow-hidden rounded-lg border border-white/10 bg-black/60 p-4 text-left">
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/80 to-transparent" />
+          <div className="mt-14 w-full max-w-3xl rounded-2xl border border-border bg-white p-2 shadow-[0_4px_12px_rgba(0,0,0,0.06)]">
+            <div className="relative overflow-hidden rounded-xl border border-border bg-white p-4 text-left">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent" />
               <div className="flex items-center gap-1.5 pb-3">
                 <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
@@ -130,9 +128,9 @@ export default async function Landing() {
                   { l: "Tahun terdata", v: "18" },
                   { l: "Ulang tahun", v: "9" },
                 ].map((k) => (
-                  <div key={k.l} className="rounded-md border border-white/10 bg-white/[0.04] p-3">
-                    <p className="text-[10px] text-white/45">{k.l}</p>
-                    <p className="angka mt-0.5 text-lg font-bold text-white">{k.v}</p>
+                  <div key={k.l} className="rounded-md border border-border bg-secondary p-3">
+                    <p className="text-[10px] text-muted-foreground">{k.l}</p>
+                    <p className="angka mt-0.5 text-lg font-bold">{k.v}</p>
                   </div>
                 ))}
               </div>
@@ -142,10 +140,10 @@ export default async function Landing() {
                   ["2015", "████████████████", "230"],
                   ["2022", "██████████████████████", "318"],
                 ].map(([t, bar, n]) => (
-                  <div key={t} className="flex items-center gap-3 rounded-md border border-white/10 bg-white/[0.02] px-3 py-2">
-                    <span className="angka w-10 text-xs font-semibold text-white/70">{t}</span>
-                    <span className="flex-1 text-[10px] tracking-tighter text-primary/70">{bar}</span>
-                    <span className="angka text-xs text-white/45">{n}</span>
+                  <div key={t} className="flex items-center gap-3 rounded-md border border-border bg-white px-3 py-2">
+                    <span className="angka w-10 text-xs font-semibold">{t}</span>
+                    <span className="flex-1 text-[10px] tracking-tighter text-primary">{bar}</span>
+                    <span className="angka text-xs text-muted-foreground">{n}</span>
                   </div>
                 ))}
               </div>
@@ -155,12 +153,12 @@ export default async function Landing() {
       </section>
 
       {/* Statistik */}
-      <section className="border-y border-white/10 bg-white/[0.02]">
-        <div className="container grid grid-cols-3 divide-x divide-white/10">
+      <section className="border-y border-border bg-white">
+        <div className="container grid grid-cols-3 divide-x divide-border">
           {STATISTIK.map((s) => (
             <div key={s.label} className="px-4 py-8 text-center">
-              <p className="angka text-2xl font-bold md:text-4xl">{s.angka}</p>
-              <p className="mt-1 text-xs text-white/50 md:text-sm">{s.label}</p>
+              <p className="angka text-2xl font-extrabold md:text-4xl">{s.angka}</p>
+              <p className="mt-1 text-xs text-muted-foreground md:text-sm">{s.label}</p>
             </div>
           ))}
         </div>
@@ -168,40 +166,40 @@ export default async function Landing() {
 
       {/* Fitur */}
       <section id="fitur" className="container py-20 md:py-28">
-        <h2 className="max-w-lg text-3xl font-bold tracking-tight md:text-4xl">
+        <h2 className="max-w-lg text-2xl font-bold tracking-tight md:text-3xl">
           Semua yang dibutuhkan untuk merawat data alumni
         </h2>
-        <p className="mt-3 max-w-xl text-white/55">
+        <p className="mt-3 max-w-xl text-muted-foreground">
           Dirancang untuk pengelola organisasi: sederhana di HP, lengkap di desktop.
         </p>
         <div className="mt-10 grid gap-4 md:grid-cols-3">
           {FITUR.map((f) => (
             <div
               key={f.judul}
-              className="rounded-xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-white/20 hover:bg-white/[0.05]"
+              className="rounded-lg border border-border bg-white p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/15 text-primary">
+              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-accent text-primary">
                 {f.ikon}
               </span>
-              <h3 className="mt-4 text-lg font-semibold">{f.judul}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-white/60">{f.isi}</p>
+              <h3 className="mt-4 font-headline text-lg font-semibold">{f.judul}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.isi}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* Cara kerja */}
-      <section id="cara" className="border-t border-white/10 bg-white/[0.02] py-20 md:py-28">
+      <section id="cara" className="border-t border-border bg-white py-20 md:py-28">
         <div className="container">
-          <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Tiga langkah, langsung terhubung</h2>
+          <h2 className="text-2xl font-bold tracking-tight md:text-3xl">Tiga langkah, langsung terhubung</h2>
           <div className="mt-10 grid gap-8 md:grid-cols-3">
             {LANGKAH.map((l) => (
               <div key={l.n} className="relative">
-                <span className="angka flex h-11 w-11 items-center justify-center rounded-full border border-primary/40 bg-primary/10 text-base font-bold text-primary">
+                <span className="angka flex h-11 w-11 items-center justify-center rounded-full border border-primary bg-accent text-base font-bold text-primary">
                   {l.n}
                 </span>
-                <h3 className="mt-4 font-semibold">{l.judul}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-white/55">{l.isi}</p>
+                <h3 className="mt-4 font-headline font-semibold">{l.judul}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{l.isi}</p>
               </div>
             ))}
           </div>
@@ -210,23 +208,23 @@ export default async function Landing() {
 
       {/* CTA akhir */}
       <section id="mulai" className="container py-20 text-center md:py-28">
-        <h2 className="mx-auto max-w-xl text-3xl font-bold tracking-tight md:text-4xl">
+        <h2 className="mx-auto max-w-xl text-2xl font-bold tracking-tight md:text-3xl">
           Jangan biarkan data Alumni tercecer
         </h2>
-        <p className="mx-auto mt-3 max-w-md text-white/55">
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">
           Masuk sekarang dan lihat seluruh data anggota dalam satu tempat.
         </p>
         <Link
           href={masuk}
-          className="mt-8 inline-block rounded-md bg-primary px-8 py-3.5 text-sm font-semibold text-black transition hover:bg-[#F97455]"
+          className="mt-8 inline-block rounded-md bg-primary px-8 py-3.5 text-sm font-semibold text-white transition hover:bg-[#1D4ED8]"
         >
           {sesi ? "Buka dashboard" : "Masuk sekarang"}
         </Link>
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-white/10 py-10">
-        <div className="container flex flex-col items-center justify-between gap-4 text-sm text-white/40 md:flex-row">
+      <footer className="border-t border-border bg-white py-10">
+        <div className="container flex flex-col items-center justify-between gap-4 text-sm text-muted-foreground md:flex-row">
           <p>© {new Date().getFullYear()} Database Fosil TBM ALERT</p>
           <p>Dibuat untuk alumni, dikelola dengan hati.</p>
         </div>

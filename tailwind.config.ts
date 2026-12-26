@@ -47,9 +47,14 @@ const config: Config = {
         },
       },
       borderRadius: {
-        lg: "6px",
-        md: "6px",
+        lg: "8px",
+        md: "8px",
         sm: "4px",
+      },
+      fontFamily: {
+        headline: ["'Plus Jakarta Sans'", "'Inter'", "system-ui", "sans-serif"],
+        sans: ["Inter", "system-ui", "sans-serif"],
+        mono: ["'Fira Code'", "ui-monospace", "monospace"],
       },
       keyframes: {
         "accordion-down": {

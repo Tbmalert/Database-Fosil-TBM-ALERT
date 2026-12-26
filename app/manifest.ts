@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Database anggota TBM ALERT",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#FFFFFF",
-    theme_color: "#000000",
+    background_color: "#FAFAFA",
+    theme_color: "#FAFAFA",
     lang: "id",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
