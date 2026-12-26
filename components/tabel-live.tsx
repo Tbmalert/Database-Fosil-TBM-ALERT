@@ -9,16 +9,20 @@ import { AksiBaris } from "@/components/aksi-baris";
 import { Button } from "@/components/ui/button";
 import type { Anggota } from "@/lib/schema";
 
-/** Kolom yang ditampilkan di tabel lengkap (semua kolom sheet). */
-const KOLOM_TABEL = [
+/** Kolom inti: selalu tampil, juga di layar kecil. */
+const KOLOM_INTI = [
   "Nama Lengkap",
   "Nama Panggilan",
   "Jenis Kelamin",
   "Divisi/Jabatan Terakhir",
-  "Tempat Lahir",
   "Tanggal Lahir",
   "Nomor ALERT",
   "Nomor HP",
+] as const;
+
+/** Kolom tambahan: hanya di layar lebar (md ke atas). */
+const KOLOM_TAMBAHAN = [
+  "Tempat Lahir",
   "Email",
   "ID Line",
   "Instagram",
@@ -27,6 +31,11 @@ const KOLOM_TABEL = [
   "Homebase coas saat ini",
   "Kesibukan Saat ini",
 ] as const;
+
+const KOLOM_TABEL = [...KOLOM_INTI, ...KOLOM_TAMBAHAN] as const;
+
+/** Kolom yang disembunyikan di layar kecil (< md) supaya tabel lega. */
+const KOLOM_SEMBUNYI_HP = [...KOLOM_TAMBAHAN, "Jenis Kelamin", "Divisi/Jabatan Terakhir", "Tanggal Lahir"] as const;
 
 type Props = {
   tahun: string;
@@ -46,7 +55,6 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
   const [list, setList] = useState<Anggota[]>(awal);
   const [loading, setLoading] = useState(false);
   const [galat, setGalat] = useState("");
-  const [tanpaHp, setTanpaHp] = useState(false);
   const nomor = useRef(0);
   const cache = useRef<Map<string, Anggota[]>>(new Map([[`${qAwal}|${urutAwal}`, awal]]));
 
@@ -84,10 +92,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
     return () => clearTimeout(t);
   }, [q, urut, tahun]);
 
-  const tampil = useMemo(
-    () => (tanpaHp ? list.filter((a) => !a["Nomor HP"].trim()) : list),
-    [list, tanpaHp]
-  );
+  const tampil = list;
 
   const qs = new URLSearchParams();
   if (q) qs.set("q", q);
@@ -124,16 +129,6 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
         </select>
         <TombolCetak />
         {bolehTulis && (
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setTanpaHp((v) => !v)}
-            className={tanpaHp ? "font-semibold" : ""}
-          >
-            {tanpaHp ? "Tampilkan semua" : "Tanpa No HP"}
-          </Button>
-        )}
-        {bolehTulis && (
           <a href={`/api/ekspor?tahun=${tahun}`}>
             <Button variant="outline" size="sm">
               Ekspor
@@ -150,23 +145,20 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
       {galat && <p className="mt-4 text-sm text-destructive">{galat}</p>}
       {tampil.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">
-          {q
-            ? `Nama “${q}” tidak ditemukan.`
-            : tanpaHp
-              ? "Semua data di tahun ini sudah punya No HP."
-              : "Belum ada data di tahun ini."}
+          {q ? `Nama “${q}” tidak ditemukan.` : "Belum ada data di tahun ini."}
         </p>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] print:border-0 print:shadow-none">
-          <table className="w-full min-w-[64rem] border-collapse text-sm" aria-label={`Data angkatan ${tahun}`}>
+          <table className="w-full min-w-[34rem] border-collapse text-xs sm:text-sm" aria-label={`Data angkatan ${tahun}`}>
             <thead>
               <tr className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
                 {KOLOM_TABEL.map((k) => (
                   <th
                     key={k}
                     className={cn(
-                      "whitespace-nowrap px-3 py-2.5 font-semibold",
-                      k === "Nama Lengkap" && "sticky left-0 z-10 bg-secondary"
+                      "whitespace-nowrap px-2 py-2.5 font-semibold sm:px-3",
+                      k === "Nama Lengkap" && "sticky left-0 z-10 bg-secondary",
+                      (KOLOM_SEMBUNYI_HP as readonly string[]).includes(k) && "hidden md:table-cell"
                     )}
                   >
                     {k}
@@ -182,8 +174,13 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                     <td
                       key={k}
                       className={cn(
-                        "max-w-[12rem] truncate px-3 py-2",
-                        k === "Nama Lengkap" && "sticky left-0 z-10 bg-white hover:bg-secondary/60"
+                        "truncate px-2 py-2 sm:px-3",
+                        k === "Nama Lengkap"
+                          ? "sticky left-0 z-10 max-w-[6rem] bg-white hover:bg-secondary/60 sm:max-w-[12rem]"
+                          : k === "Divisi/Jabatan Terakhir"
+                            ? "max-w-[8rem]"
+                            : "max-w-[9rem]",
+                        (KOLOM_SEMBUNYI_HP as readonly string[]).includes(k) && "hidden md:table-cell"
                       )}
                     >
                       {k === "Nama Lengkap" ? (
