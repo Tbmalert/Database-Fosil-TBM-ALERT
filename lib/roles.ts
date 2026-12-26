@@ -37,6 +37,17 @@ export function usernameKeEmail(username: string): string {
   return username.endsWith(`@${DOMAIN}`) ? username : `${username}@${DOMAIN}`;
 }
 
+/**
+ * Nomor alert "2025//XXVII/02" (atau "2025/XXVII/02") → username
+ * "alert-2025-xxvii-02" (Firebase menyimpan email dalam huruf kecil).
+ * Format tak valid → null.
+ */
+export function nomorAlertKeUsername(input: string): string | null {
+  const bersih = input.replace(/\s+/g, "").replace(/\/{2,}/g, "/");
+  if (!/^\d{4}\/[IVX]+\/\d{1,3}$/i.test(bersih)) return null;
+  return "alert-" + bersih.toLowerCase().replace(/\//g, "-");
+}
+
 /** Ambil peran dari custom claim. Tidak ada peran = ditolak. */
 export function peranDariClaims(claims: Record<string, unknown> | undefined): Peran | null {
   const p = claims?.peran;
