@@ -74,7 +74,9 @@ export async function daftarTahun(): Promise<string[]> {
 export const HEADER_ROW = 6;
 export const DATA_START_ROW = 7;
 
-/** Validasi header baris 6 sheet `tahun`. Kembalikan pesan kesalahan atau null. */
+/** Validasi header baris 6 sheet `tahun`. Kembalikan pesan kesalahan atau null.
+ * Kolom "Alamat Saat Ini" (index 13) boleh kosong header-nya di beberapa sheet asli;
+ * nilainya tetap dibaca sesuai posisi, hanya penulisan kolom itu yang tidak dipakai. */
 async function cekHeader(tahun: string): Promise<string | null> {
   const res = await retry(() =>
     client().spreadsheets.values.get({
@@ -83,7 +85,7 @@ async function cekHeader(tahun: string): Promise<string | null> {
     })
   );
   const header = (res.data.values?.[0] || []).map((v) => String(v).trim());
-  const cocok = KOLOM.every((k, i) => header[i] === k);
+  const cocok = KOLOM.every((k, i) => (k === "Alamat Saat Ini" ? true : header[i] === k));
   if (!cocok) {
     return `Sheet "${tahun}" tidak diproses: judul kolomnya tidak sesuai format.`;
   }
@@ -455,7 +457,6 @@ export type BarisLog = {
   id: string;
   keterangan: string;
 };
-
 /** Daftar aktivitas (terbaru di atas). */
 export async function daftarLog(): Promise<BarisLog[]> {
   await pastikanSheet(SHEET_LOG, HEADER_LOG);
@@ -476,4 +477,70 @@ export async function daftarLog(): Promise<BarisLog[]> {
     });
   });
   return out.reverse();
+}
+
+/** Struktur sheet yang dibuat/diperiksa saat init data. */
+export type HasilInit = {
+  sheet: string;
+  aksi: "dibuat" | "header-diperbaiki" | "sudah-benar";
+};
+
+/**
+ * Init data: pastikan sheet bantu (Log, Terhapus) ada dengan header benar.
+ * Aman dijalankan berulang; sheet yang sudah benar tidak disentuh.
+ */
+export async function initSpreadsheet(): Promise<HasilInit[]> {
+  const hasil: HasilInit[] = [];
+  for (const [title, header] of [
+    [SHEET_LOG, HEADER_LOG],
+    [SHEET_TERHAPUS, HEADER_TERHAPUS],
+  ] as const) {
+    const meta = await retry(() =>
+      client().spreadsheets.get({ spreadsheetId: spreadsheetId(), fields: "sheets.properties.title" })
+    );
+    const ada = (meta.data.sheets || []).some((s) => s.properties?.title === title);
+
+    if (!ada) {
+      await pastikanSheet(title, [...header]);
+      hasil.push({ sheet: title, aksi: "dibuat" });
+      continue;
+    }
+
+    const res = await retry(() =>
+      client().spreadsheets.values.get({ spreadsheetId: spreadsheetId(), range: `${title}!1:1` })
+    );
+    const cur = (res.data.values?.[0] || []).map((v) => String(v).trim());
+    if (cur.length === 0 || header.some((k, i) => cur[i] !== k)) {
+      await retry(() =>
+        client().spreadsheets.values.update({
+          spreadsheetId: spreadsheetId(),
+          range: `${title}!A1`,
+          valueInputOption: "RAW",
+          requestBody: { values: [header] },
+        })
+      );
+      hasil.push({ sheet: title, aksi: "header-diperbaiki" });
+    } else {
+      hasil.push({ sheet: title, aksi: "sudah-benar" });
+    }
+    sheetSiap.add(title);
+  }
+  return hasil;
+}
+
+/** Info environment untuk halaman Setting (tanpa rahasia). */
+export function infoEnv(): Record<string, string> {
+  const cek = (v: string | undefined) =>
+    v ? (v.length > 12 ? `${v.slice(0, 6)}…${v.slice(-4)}` : "terisi") : "belum diisi";
+  return {
+    NEXT_PUBLIC_FIREBASE_API_KEY: cek(process.env.NEXT_PUBLIC_FIREBASE_API_KEY),
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN || "belum diisi",
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || "belum diisi",
+    FIREBASE_CLIENT_EMAIL: process.env.FIREBASE_CLIENT_EMAIL || "belum diisi",
+    FIREBASE_PRIVATE_KEY: cek(process.env.FIREBASE_PRIVATE_KEY),
+    SHEETS_CLIENT_EMAIL: process.env.SHEETS_CLIENT_EMAIL || "belum diisi",
+    SHEETS_PRIVATE_KEY: cek(process.env.SHEETS_PRIVATE_KEY),
+    SPREADSHEET_ID: process.env.SPREADSHEET_ID || "belum diisi",
+    SERVICE_ACCOUNT_PATH: process.env.SERVICE_ACCOUNT_PATH || "belum diisi",
+  };
 }

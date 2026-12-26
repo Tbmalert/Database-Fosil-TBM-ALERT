@@ -13,6 +13,7 @@ const menu = [
   { href: "/terhapus", label: "Terhapus", admin: true },
   { href: "/akun", label: "Akun", superadmin: true },
   { href: "/log", label: "Log", superadmin: true },
+  { href: "/setting", label: "Setting", superadmin: true },
   { href: "/profil", label: "Profil" },
 ] as const;
 

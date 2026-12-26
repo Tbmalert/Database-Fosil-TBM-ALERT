@@ -74,10 +74,10 @@ export const tahunSchema = z
     return n >= 2007 && n <= 2035;
   }, "Tahun di luar jangkauan");
 
-/** ID anggota: `<tahun>-<4 char>`, contoh 2007-k3f9 */
+/** ID anggota: `<tahun>-<4 char>` (contoh 2007-k3f9) atau nomor urut dari sheet asli (1, 2, ...). */
 export const idSchema = z
   .string()
-  .regex(/^\d{4}-[a-z0-9]{4}$/, "Format ID tidak valid");
+  .regex(/^(\d{4}-[a-z0-9]{4}|\d{1,4})$/, "Format ID tidak valid");
 
 export function buatId(tahun: string): string {
   const ab = "abcdefghjkmnpqrstuvwxyz23456789";
