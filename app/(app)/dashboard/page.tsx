@@ -2,18 +2,85 @@ import Link from "next/link";
 import { wajibSesi } from "@/lib/auth";
 import { dataDashboard } from "@/lib/data";
 import { bulanSekarangJakarta, namaBulan } from "@/lib/tanggal";
+import { kesehatanDashboard } from "@/lib/kesehatan";
+
+/** Palet warna donut per tahun (berputar bila tahunnya lebih banyak). */
+const WARNA = [
+  "#2563EB", "#0891B2", "#059669", "#65A30D", "#D97706",
+  "#DC2626", "#DB2777", "#7C3AED", "#4F46E5", "#0D9488",
+];
+
+function warnaTahun(i: number): string {
+  return WARNA[i % WARNA.length];
+}
+
+/** Donut chart SVG murni (tanpa library): stroke-dasharray per segmen. */
+function Donut({ data }: { data: { tahun: string; jumlah: number }[] }) {
+  const total = data.reduce((n, x) => n + x.jumlah, 0);
+  const R = 15.9155; // keliling lingkaran r=50 → 100
+  let offset = 25; // mulai dari atas
+  return (
+    <div className="relative h-48 w-48 shrink-0">
+      <svg viewBox="0 0 42 42" className="h-full w-full -rotate-0">
+        <circle cx="21" cy="21" r={R} fill="none" stroke="#F4F4F5" strokeWidth="6" />
+        {total > 0 &&
+          data.map((x, i) => {
+            const p = (x.jumlah / total) * 100;
+            const el = (
+              <circle
+                key={x.tahun}
+                cx="21"
+                cy="21"
+                r={R}
+                fill="none"
+                stroke={warnaTahun(i)}
+                strokeWidth="6"
+                strokeDasharray={`${p} ${100 - p}`}
+                strokeDashoffset={offset}
+              />
+            );
+            offset -= p;
+            return el;
+          })}
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
+        <span className="angka text-2xl font-bold tracking-tight">{total}</span>
+        <span className="text-xs text-muted-foreground">anggota</span>
+      </div>
+    </div>
+  );
+}
+
+function Titik({ warna }: { warna: string }) {
+  return <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: warna }} />;
+}
+
+function KartuStatus({ label, nilai, baik }: { label: string; nilai: string; baik: boolean }) {
+  return (
+    <div className="flex items-center justify-between rounded-md bg-secondary px-3 py-2">
+      <span className="text-xs text-muted-foreground">{label}</span>
+      <span className={`angka text-xs font-semibold ${baik ? "text-emerald-600" : "text-destructive"}`}>
+        {nilai}
+      </span>
+    </div>
+  );
+}
 
 export default async function Dashboard() {
   const sesi = await wajibSesi();
   const bulan = bulanSekarangJakarta();
   const { ringkasan, ultah } = await dataDashboard(bulan);
+  const kesehatan = await kesehatanDashboard();
   const total = ringkasan.reduce((n, x) => n + x.jumlah, 0);
-  const maks = Math.max(1, ...ringkasan.map((x) => x.jumlah));
   const username = sesi.email.split("@")[0];
-  const tahunTerbaru = ringkasan.length ? ringkasan[ringkasan.length - 1].tahun : "";
-  const terbaru = ringkasan.find((x) => x.tahun === tahunTerbaru);
-  const tahunTeratas = [...ringkasan].reverse().slice(0, 8);
-  const persenUltah = total > 0 ? Math.round((ultah.length / total) * 1000) / 10 : 0;
+  const mulai = process.uptime ? Date.now() - process.uptime() * 1000 : Date.now();
+  const jamMulai = new Intl.DateTimeFormat("id-ID", {
+    timeZone: "Asia/Jakarta",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(mulai));
+  const memoriMb = process.memoryUsage ? Math.round(process.memoryUsage().rss / 1024 / 1024) : 0;
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -54,9 +121,11 @@ export default async function Dashboard() {
               <path fillRule="evenodd" d="M10 1.5 2.5 5v5c0 4.2 3.2 7.6 7.5 8.5 4.3-.9 7.5-4.3 7.5-8.5V5L10 1.5Z" clipRule="evenodd" />
             </svg>
           </div>
-          <p className="angka mt-2 text-3xl font-bold tracking-tight">{tahunTerbaru || "—"}</p>
+          <p className="angka mt-2 text-3xl font-bold tracking-tight">
+            {ringkasan.length ? ringkasan[ringkasan.length - 1].tahun : "—"}
+          </p>
           <p className="mt-1 text-xs text-muted-foreground">
-            {terbaru ? `${terbaru.jumlah} anggota terdaftar` : "belum ada data"}
+            {ringkasan.length ? `${ringkasan[ringkasan.length - 1].jumlah} anggota terdaftar` : "belum ada data"}
           </p>
         </div>
         <div className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
@@ -86,12 +155,12 @@ export default async function Dashboard() {
         </div>
       </div>
 
-      {/* Chart + ulang tahun */}
+      {/* Donut + ulang tahun */}
       <div className="mt-4 grid gap-4 lg:grid-cols-5">
-        {/* Bar chart per tahun */}
+        {/* Donut per tahun */}
         <section className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
           <div className="flex items-center justify-between">
-            <h2 className="font-headline text-base font-semibold">Anggota per tahun</h2>
+            <h2 className="font-headline text-base font-semibold">Komposisi anggota per tahun</h2>
             <Link href="/data" className="tautan text-xs">
               Lihat semua
             </Link>
@@ -99,31 +168,29 @@ export default async function Dashboard() {
           {ringkasan.length === 0 ? (
             <p className="py-8 text-sm text-muted-foreground">Belum ada sheet tahun.</p>
           ) : (
-            <div className="mt-4 flex h-44 items-end gap-2">
-              {tahunTeratas.map((x) => (
-                <Link
-                  key={x.tahun}
-                  href={`/data/${x.tahun}`}
-                  className="group flex h-full flex-1 flex-col items-center justify-end gap-1.5"
-                  title={`${x.tahun}: ${x.jumlah} anggota`}
-                >
-                  <span className="angka text-[10px] font-semibold text-muted-foreground opacity-0 transition group-hover:opacity-100">
-                    {x.jumlah}
-                  </span>
-                  <span
-                    className="w-full rounded-t bg-primary/85 transition group-hover:bg-primary"
-                    style={{ height: `${Math.max(4, (x.jumlah / maks) * 100)}%` }}
-                  />
-                  <span className="angka text-[10px] text-muted-foreground">{x.tahun}</span>
-                </Link>
-              ))}
+            <div className="mt-4 flex flex-wrap items-center gap-6">
+              <Donut data={ringkasan} />
+              <ul className="grid flex-1 grid-cols-2 gap-x-4 gap-y-1.5 text-sm sm:grid-cols-3">
+                {ringkasan.map((x, i) => (
+                  <li key={x.tahun}>
+                    <Link
+                      href={`/data/${x.tahun}`}
+                      className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-secondary"
+                    >
+                      <Titik warna={warnaTahun(i)} />
+                      <span className="angka text-muted-foreground">{x.tahun}</span>
+                      <span className="angka ml-auto font-semibold">{x.jumlah}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </section>
 
         {/* Ulang tahun */}
         <section className="rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
-          <div className="flex items-center justify-between border-b px-5 py-3.5">
+          <div className="flex items-center justify-between px-5 py-3.5">
             <h2 className="font-headline text-sm font-semibold">Ulang tahun {namaBulan(bulan)}</h2>
             <span className="angka rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
               {ultah.length}
@@ -134,7 +201,7 @@ export default async function Dashboard() {
               Tidak ada ulang tahun bulan ini di 3 angkatan terakhir.
             </p>
           ) : (
-            <ul className="divide-y">
+            <ul>
               {ultah.slice(0, 6).map((u, i) => (
                 <li key={`${u.tahun}-${u.ID}`}>
                   <Link
@@ -161,10 +228,40 @@ export default async function Dashboard() {
             </ul>
           )}
           {ultah.length > 6 && (
-            <p className="border-t px-5 py-2 text-xs text-muted-foreground angka">
-              +{ultah.length - 6} lagi bulan ini ({persenUltah}% anggota)
+            <p className="px-5 py-2 text-xs text-muted-foreground angka">
+              +{ultah.length - 6} lagi bulan ini
             </p>
           )}
+        </section>
+      </div>
+
+      {/* Kesehatan + runtime */}
+      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+        <section className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
+          <h2 className="font-headline text-base font-semibold">Kesehatan database</h2>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2">
+            <KartuStatus label="Google Sheets" nilai={kesehatan.sheets} baik={kesehatan.sheets === "terhubung"} />
+            <KartuStatus label="Sheet tahun" nilai={`${kesehatan.jumlahTahun} sheet`} baik={kesehatan.jumlahTahun > 0} />
+            <KartuStatus label="Total baris" nilai={`${total}`} baik />
+            <KartuStatus label="Sheet rusak" nilai={`${kesehatan.sheetRusak}`} baik={kesehatan.sheetRusak === 0} />
+            <KartuStatus label="Data terhapus" nilai={`${kesehatan.terhapus}`} baik />
+            <KartuStatus label="Log tercatat" nilai={`${kesehatan.log}`} baik />
+          </div>
+          {kesehatan.pesan && (
+            <p className="mt-3 text-xs text-destructive">{kesehatan.pesan}</p>
+          )}
+        </section>
+
+        <section className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
+          <h2 className="font-headline text-base font-semibold">Runtime</h2>
+          <div className="mt-3 grid gap-2">
+            <KartuStatus label="Status server" nilai="berjalan" baik />
+            <KartuStatus label="Mulai" nilai={`${jamMulai} WIB`} baik />
+            <KartuStatus label="Uptime" nilai={kesehatan.uptime} baik />
+            <KartuStatus label="Memori" nilai={`${memoriMb} MB`} baik={memoriMb < 1024} />
+            <KartuStatus label="Node.js" nilai={kesehatan.node} baik />
+            <KartuStatus label="Next.js" nilai="15.5.6" baik />
+          </div>
         </section>
       </div>
     </div>

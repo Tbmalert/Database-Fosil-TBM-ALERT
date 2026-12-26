@@ -142,7 +142,7 @@ export default async function DaftarData({
         <div className="mt-4 overflow-x-auto rounded-lg border border-border bg-white shadow-[0_1px_2px_rgba(0,0,0,0.04)] print:border-0 print:shadow-none">
           <table className="w-full min-w-[64rem] border-collapse text-sm">
             <thead>
-              <tr className="border-b border-border bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
+              <tr className="bg-secondary text-left text-xs uppercase tracking-wide text-muted-foreground">
                 {KOLOM_TABEL.map((k) => (
                   <th
                     key={k}
@@ -161,7 +161,7 @@ export default async function DaftarData({
               {list.map((a) => {
                 const wa = tautanWa(a["Nomor HP"]);
                 return (
-                  <tr key={a.ID} className="border-b border-border/60 hover:bg-secondary/60 print:break-inside-avoid">
+                  <tr key={a.ID} className="hover:bg-secondary/60 print:break-inside-avoid">
                     {KOLOM_TABEL.map((k) => (
                       <td
                         key={k}

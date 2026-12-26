@@ -32,8 +32,9 @@ export function normalisasiLogin(input: string): string {
   return v;
 }
 
+/** Email internal `...@alert.local` dipakai apa adanya, bukan di-suffix lagi. */
 export function usernameKeEmail(username: string): string {
-  return `${username}@${DOMAIN}`;
+  return username.endsWith(`@${DOMAIN}`) ? username : `${username}@${DOMAIN}`;
 }
 
 /** Ambil peran dari custom claim. Tidak ada peran = ditolak. */
