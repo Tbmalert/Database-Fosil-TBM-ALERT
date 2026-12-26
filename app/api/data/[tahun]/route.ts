@@ -1,7 +1,7 @@
 import { sesiApi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
 import { tambahAnggota, bacaTahun, catatLog, SheetError } from "@/lib/sheets";
-import { saringUrut, URUTAN, type Urutan } from "@/lib/data";
+import { saringUrut, URUTAN, type Urutan } from "@/lib/urutan";
 import { tahunSchema, anggotaInputSchema } from "@/lib/schema";
 
 /** GET: daftar anggota satu tahun (semua peran). */

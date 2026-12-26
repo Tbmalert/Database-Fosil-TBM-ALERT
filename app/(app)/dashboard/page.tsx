@@ -101,7 +101,7 @@ export default async function Dashboard() {
       </div>
 
       {/* KPI cards */}
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex items-start justify-between">
             <p className="text-sm font-medium text-muted-foreground">Total anggota</p>
@@ -138,20 +138,6 @@ export default async function Dashboard() {
           </div>
           <p className="angka mt-2 text-3xl font-bold tracking-tight">{ultah.length}</p>
           <p className="mt-1 text-xs text-muted-foreground">dari 3 angkatan terakhir</p>
-        </div>
-        <div className="rounded-lg border border-border bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Cepat</p>
-            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-5 w-5 text-primary/40" aria-hidden>
-              <circle cx="9" cy="9" r="5.5" />
-              <path d="m13.5 13.5 3.5 3.5" strokeLinecap="round" />
-            </svg>
-          </div>
-          <p className="mt-2 text-lg font-bold leading-tight">Temukan anggota →</p>
-          <p className="mt-1 text-xs text-muted-foreground">pencarian langsung di semua tahun</p>
-          <Link href="/cari" className="tautan mt-2 inline-block text-sm font-semibold">
-            Buka pencarian
-          </Link>
         </div>
       </div>
 
