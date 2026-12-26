@@ -136,14 +136,14 @@ function NavBawah({ peran }: { peran: Peran }) {
                   aria-current={aktif(pathname, href) ? "page" : undefined}
                   onClick={() => setLainnya(false)}
                   className={cn(
-                    "flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-lg border px-2 text-center text-xs",
+                    "flex min-h-20 min-w-0 flex-col items-center justify-center gap-1.5 rounded-lg border px-2 text-center text-xs",
                     aktif(pathname, href)
                       ? "border-primary bg-accent font-semibold text-primary"
                       : "border-border text-muted-foreground"
                   )}
                 >
                   <Icon size={21} aria-hidden />
-                  {short}
+                  <span className="w-full truncate leading-tight">{short}</span>
                   <span className="sr-only">— {label}</span>
                 </Link>
               ))}
