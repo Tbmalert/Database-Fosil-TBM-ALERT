@@ -78,77 +78,62 @@ export default async function Landing() {
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute left-1/2 top-[-20rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full opacity-[0.07] blur-3xl"
-          style={{ background: "radial-gradient(closest-side, #ED5D4A, transparent)" }}
+      {/* Hero — ala landing page TBM ALERT: foto full-bleed, overlay gelap, aksen merah */}
+      <section className="relative flex min-h-[calc(100vh-4rem)] flex-col items-center justify-center overflow-hidden text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/landing-hero.jpg"
+          alt="Anggota TBM ALERT berlatih evakuasi korban dengan tandu"
+          className="absolute inset-0 h-full w-full object-cover contrast-110 grayscale"
         />
-        <div className="container relative flex flex-col items-center py-14 text-center md:py-20">
-          <span className="rounded-full border border-border bg-secondary px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
-            Database alumni TBM ALERT
-          </span>
-          <h1 className="mt-5 max-w-3xl text-3xl font-extrabold leading-[1.15] tracking-tight sm:text-4xl md:text-[2.5rem]">
-            Temuan lama, terjaga{" "}
-            <span className="text-primary">selamanya</span>
-          </h1>
-          <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
-            Satu tempat untuk mencari, menghubungi, dan merawat data anggota TBM ALERT dari
-            tahun ke tahun. Rapi, aman, dan bisa diakses dari mana saja.
+        <div className="absolute inset-0 bg-black/70" />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 85% 10%, rgba(237,93,74,0.45), transparent 45%), radial-gradient(circle at 10% 95%, rgba(237,93,74,0.30), transparent 40%)",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            background:
+              "repeating-linear-gradient(135deg, transparent 0 38px, rgba(237,93,74,0.08) 38px 39px)",
+          }}
+        />
+        <div className="relative flex flex-col items-center gap-5 px-6 py-20">
+          <Image
+            src="/tbm-96.png"
+            alt="Logo TBM ALERT"
+            width={96}
+            height={96}
+            priority
+            className="h-24 w-24 rounded-full bg-[#EFEDEC] object-contain p-1.5"
+          />
+          <p className="text-[13px] font-bold uppercase tracking-[0.14em] text-primary">
+            TBM ALERT FKIK UMY
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+          <h1 className="max-w-xl text-4xl font-extrabold leading-[1.15] tracking-tight text-white md:text-5xl">
+            ALERT DATABASE
+          </h1>
+          <p className="max-w-md text-[17px] leading-relaxed text-white/80">
+            Pusat data dan arsip TBM ALERT FKIK UMY
+          </p>
+          <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row">
             <Link
               href={masuk}
-              className="rounded-md bg-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#ED5D4A]"
+              className="rounded-md bg-primary px-10 py-3.5 text-sm font-bold text-[#141414] transition hover:bg-[#ED5D4A]"
             >
-              {sesi ? "Buka dashboard" : "Masuk ke database"}
+              {sesi ? "Buka dashboard" : "Masuk"}
             </Link>
-            <a
-              href="#fitur"
-              className="rounded-md border border-primary bg-card px-6 py-3 text-sm font-semibold text-primary transition hover:bg-accent"
-            >
+            <a href="#fitur" className="text-sm text-white/80 transition hover:text-white">
               Lihat fitur
             </a>
           </div>
-
-          {/* Mockup dashboard */}
-          <div className="mt-14 w-full max-w-3xl rounded-2xl border border-border bg-card p-2 shadow-[0_4px_12px_rgba(0,0,0,0.06)]">
-            <div className="relative overflow-hidden rounded-xl border border-border bg-card p-4 text-left">
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-white to-transparent" />
-              <div className="flex items-center gap-1.5 pb-3">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
-                <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
-              </div>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { l: "Total anggota", v: "1.248" },
-                  { l: "Tahun terdata", v: "18" },
-                  { l: "Ulang tahun", v: "9" },
-                ].map((k) => (
-                  <div key={k.l} className="rounded-md border border-border bg-secondary p-3">
-                    <p className="text-[10px] text-muted-foreground">{k.l}</p>
-                    <p className="angka mt-0.5 text-lg font-bold">{k.v}</p>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-2 space-y-1.5">
-                {[
-                  ["2007", "██████████", "142"],
-                  ["2015", "████████████████", "230"],
-                  ["2022", "██████████████████████", "318"],
-                ].map(([t, bar, n]) => (
-                  <div key={t} className="flex items-center gap-3 rounded-md border border-border bg-card px-3 py-2">
-                    <span className="angka w-10 text-xs font-semibold">{t}</span>
-                    <span className="flex-1 text-[10px] tracking-tighter text-primary">{bar}</span>
-                    <span className="angka text-xs text-muted-foreground">{n}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
         </div>
+        <p className="absolute bottom-6 left-1/2 -translate-x-1/2 text-xs text-white/70">
+          Asy-Syifaa’ Life Emergency Rescue Team
+        </p>
       </section>
 
       {/* Statistik */}
