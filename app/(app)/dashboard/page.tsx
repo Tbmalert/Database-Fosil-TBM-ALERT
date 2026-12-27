@@ -1,8 +1,10 @@
+import { useState } from "react";
 import Link from "next/link";
 import { wajibSesi } from "@/lib/auth";
 import { dataDashboard } from "@/lib/data";
 import { bulanSekarangJakarta, namaBulan } from "@/lib/tanggal";
 import { kesehatanDashboard } from "@/lib/kesehatan";
+import { Donut } from "@/components/donut-info";
 
 /** Palet warna donut per tahun (berputar bila tahunnya lebih banyak). */
 const WARNA = [
@@ -14,84 +16,8 @@ function warnaTahun(i: number): string {
   return WARNA[i % WARNA.length];
 }
 
-/** Donut chart SVG murni (tanpa library): stroke-dasharray per segmen. */
-function Donut({ data }: { data: { tahun: string; jumlah: number }[] }) {
-  const total = data.reduce((n, x) => n + x.jumlah, 0);
-  const R = 15.9155; // keliling lingkaran r=50 → 100
-  let offset = 25; // mulai dari atas
-  return (
-    <div className="relative h-40 w-40 shrink-0 sm:h-48 sm:w-48">
-      <svg viewBox="0 0 42 42" className="h-full w-full -rotate-0">
-        <circle cx="21" cy="21" r={R} fill="none" stroke="#F4F4F5" strokeWidth="6" />
-        {total > 0 &&
-          data.map((x, i) => {
-            const p = (x.jumlah / total) * 100;
-            const el = (
-              <circle
-                key={x.tahun}
-                cx="21"
-                cy="21"
-                r={R}
-                fill="none"
-                stroke={warnaTahun(i)}
-                strokeWidth="6"
-                strokeDasharray={`${p} ${100 - p}`}
-                strokeDashoffset={offset}
-              />
-            );
-            offset -= p;
-            return el;
-          })}
-      </svg>
-      <div className="absolute inset-0 flex flex-col items-center justify-center">
-        <span className="angka text-2xl font-bold tracking-tight">{total}</span>
-        <span className="text-xs text-muted-foreground">anggota</span>
-      </div>
-    </div>
-  );
-}
-
 function Titik({ warna }: { warna: string }) {
   return <span className="inline-block h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: warna }} />;
-}
-
-/** Bar chart vertikal SVG murni: pertumbuhan anggota per tahun (urut waktu). */
-function GrafikTahun({ data }: { data: { tahun: string; jumlah: number }[] }) {
-  if (data.length === 0) return null;
-  const maks = Math.max(...data.map((x) => x.jumlah), 1);
-  const T = 120; // tinggi plot px
-  return (
-    <div className="mt-4">
-      <div className="flex items-end gap-1.5" style={{ height: T + 4 }}>
-        {data.map((x, i) => (
-          <Link
-            key={x.tahun}
-            href={`/data/${x.tahun}`}
-            title={`${x.tahun}: ${x.jumlah} anggota`}
-            className="group flex flex-1 flex-col items-center justify-end gap-1"
-          >
-            <span className="angka text-[10px] font-semibold text-muted-foreground opacity-0 transition group-hover:opacity-100">
-              {x.jumlah}
-            </span>
-            <span
-              className="w-full rounded-t-sm transition group-hover:opacity-80"
-              style={{
-                height: `${Math.max((x.jumlah / maks) * T, 2)}px`,
-                backgroundColor: warnaTahun(i),
-              }}
-            />
-          </Link>
-        ))}
-      </div>
-      <div className="mt-1 flex gap-1.5">
-        {data.map((x) => (
-          <span key={x.tahun} className="angka flex-1 text-center text-[9px] text-muted-foreground">
-            {x.tahun.slice(2)}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
 }
 
 function KartuStatus({ label, nilai, baik }: { label: string; nilai: string; baik: boolean }) {
@@ -159,7 +85,7 @@ export default async function Dashboard() {
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Total anggota</p>
+            <p className="text-sm font-medium text-muted-foreground">Total data</p>
             <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5 text-primary/40" aria-hidden>
               <ellipse cx="10" cy="4.5" rx="6.5" ry="2.5" />
               <path d="M3.5 8c0 1.4 2.9 2.5 6.5 2.5S16.5 9.4 16.5 8v2.5c0 1.4-2.9 2.5-6.5 2.5S3.5 11.9 3.5 10.5V8Z" opacity=".7" />
@@ -167,7 +93,7 @@ export default async function Dashboard() {
             </svg>
           </div>
           <p className="angka mt-2 text-3xl font-bold tracking-tight">{total}</p>
-          <p className="mt-1 text-xs text-muted-foreground">di {ringkasan.length} tahun angkatan</p>
+          <p className="mt-1 text-xs text-muted-foreground">dari {ringkasan.length} sheet database</p>
         </div>
         <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
           <div className="flex items-start justify-between">
@@ -211,7 +137,7 @@ export default async function Dashboard() {
           ) : (
             <div className="mt-4">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
-                <Donut data={ringkasan} />
+                <Donut data={ringkasan} kesehatan={kesehatan} />
                 <ul className="grid w-full flex-1 grid-cols-2 gap-x-3 gap-y-1.5 text-sm sm:grid-cols-3">
                   {ringkasan.map((x, i) => (
                     <li key={x.tahun}>
@@ -227,7 +153,6 @@ export default async function Dashboard() {
                   ))}
                 </ul>
               </div>
-              <GrafikTahun data={ringkasan} />
             </div>
           )}
         </section>
