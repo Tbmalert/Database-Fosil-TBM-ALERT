@@ -8,7 +8,7 @@ import { TombolHapus } from "@/components/tombol-hapus";
 import { Kembali } from "@/components/kembali";
 import { QrKartu } from "@/components/qr-kartu";
 import { CetakDetail } from "@/components/cetak-detail";
-import { tautanWa, tampilHp } from "@/lib/hp";
+import { tampilHp } from "@/lib/hp";
 import { tautanKontak } from "@/lib/tautan-kontak";
 
 export default async function Detail({
@@ -35,23 +35,12 @@ export default async function Detail({
     );
   }
   if (!anggota) notFound();
-  const wa = tautanWa(anggota["Nomor HP"]);
 
   return (
     <div className="max-w-2xl">
       <Kembali ke={`/data/${tahun}`} label={`← Kembali ke data ${tahun}`} />
       <h1 className="mt-2 text-2xl font-semibold">{anggota["Nama Lengkap"]}</h1>
       <p className="mt-0.5 text-sm text-muted-foreground">{anggota["Divisi/Jabatan Terakhir"] || "—"}</p>
-      {wa && (
-        <a
-          href={wa}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-3 inline-flex min-h-11 items-center rounded-md border px-4 text-sm font-semibold hover:bg-secondary"
-        >
-          WhatsApp {tampilHp(anggota["Nomor HP"])}
-        </a>
-      )}
 
       {bolehTulis(sesi.peran) && (
         <div className="mt-4 flex gap-2">
