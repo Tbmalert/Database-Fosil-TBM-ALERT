@@ -106,6 +106,134 @@
   #kartu-anggota {
     display: none;
   }
+
+  /* Mode cetak daftar: kop + watermark tampil di atas tabel. */
+  body.print-daftar #cetak-daftar-kop {
+    display: block !important;
+  }
+  #cetak-daftar-kop {
+    display: none;
+  }
+
+  /* Mode cetak detail: hanya #cetak-detail yang tampil. */
+  body.print-detail *:not(#cetak-detail):not(#cetak-detail *) {
+    display: none !important;
+  }
+  body.print-detail #cetak-detail {
+    display: block !important;
+  }
+  #cetak-detail {
+    display: none;
+  }
+
+  /* Kop atas hitam: logo berlatar hitam. */
+  .kop-cetak {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: #000 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    padding: 16px 20px;
+    border-radius: 4px;
+  }
+  .kop-logo {
+    width: 56px;
+    height: 56px;
+  }
+  .kop-judul {
+    color: #fff;
+    font-size: 17pt;
+    font-weight: 700;
+    margin: 0;
+    letter-spacing: 0.5px;
+  }
+  .kop-sub {
+    color: #bbb;
+    font-size: 9pt;
+    margin: 2px 0 0;
+  }
+
+  /* Watermark samar di tengah halaman. */
+  .watermark {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-24deg);
+    text-align: center;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .watermark-logo {
+    width: 260px;
+    height: 260px;
+    opacity: 0.5;
+  }
+  .watermark-teks {
+    font-size: 30pt;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin: 4px 0 0;
+    white-space: nowrap;
+  }
+
+  /* Isi: data kiri, QR kanan. */
+  .isi-cetak {
+    display: flex;
+    gap: 24px;
+    margin-top: 20px;
+    align-items: flex-start;
+  }
+  .tabel-data {
+    flex: 1;
+    border-collapse: collapse;
+  }
+  .tabel-data td {
+    padding: 5px 8px;
+    vertical-align: top;
+    border-bottom: 1px solid #ddd;
+    font-size: 10pt;
+  }
+  .td-label {
+    width: 34%;
+    color: #555;
+    font-weight: 600;
+  }
+  .td-nilai {
+    color: #000;
+  }
+  .kolom-qr {
+    width: 170px;
+    shrink: 0;
+    text-align: center;
+    border: 1px solid #ddd;
+    padding: 12px 8px;
+    border-radius: 6px;
+  }
+  .qr-img {
+    width: 140px;
+    height: 140px;
+  }
+  .qr-teks {
+    font-size: 8pt;
+    color: #666;
+    margin: 8px 0 0;
+  }
+  .qr-tunggu {
+    font-size: 9pt;
+    color: #999;
+  }
+
+  /* Kop bawah sederhana. */
+  .kop-bawah {
+    margin-top: 26px;
+    padding-top: 8px;
+    border-top: 1px solid #ccc;
+    text-align: center;
+    font-size: 8pt;
+    color: #888;
+  }
 }
 
 /* Scroll horizontal selalu terlihat tipis (indikasi bisa digeser di HP). */

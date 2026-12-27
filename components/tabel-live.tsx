@@ -6,11 +6,31 @@ import { cn } from "@/lib/utils";
 import { URUTAN, type Urutan } from "@/lib/urutan";
 import { tampilHp } from "@/lib/hp";
 import { tautanKontak } from "@/lib/tautan-kontak";
-import { TombolCetak } from "@/components/tombol-cetak";
 import { AksiBaris } from "@/components/aksi-baris";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast";
 import type { Anggota, Kolom } from "@/lib/schema";
+
+/** Kop + watermark untuk cetak daftar (ditambahkan ke body saat print). */
+function KopDaftar({ tahun, jumlah }: { tahun: string; jumlah: number }) {
+  return (
+    <div id="cetak-daftar-kop" className="hidden">
+      <div className="kop-cetak">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/tbm-96.png" alt="Logo TBM ALERT" className="kop-logo" />
+        <div>
+          <p className="kop-judul">DATABASE FOSIL TBM ALERT</p>
+          <p className="kop-sub">FKIK UMY · Daftar anggota angkatan {tahun} · {jumlah} orang</p>
+        </div>
+      </div>
+      <div className="watermark" aria-hidden>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/tbm.png" alt="" className="watermark-logo" />
+        <p className="watermark-teks">TBM ALERT FKIK UMY</p>
+      </div>
+    </div>
+  );
+}
 
 /** Kolom inti: selalu tampil, juga di layar kecil. */
 const KOLOM_INTI = [
@@ -55,6 +75,13 @@ type Props = {
 export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
   const toast = useToast();
   const inputCari = useRef<HTMLInputElement>(null);
+
+  // Cetak daftar: tambah kop + watermark lewat class di body.
+  function cetakDaftar() {
+    document.body.classList.add("print-daftar");
+    window.print();
+    document.body.classList.remove("print-daftar");
+  }
 
   // Shortcut: "/" atau Ctrl/Cmd+K fokus ke kotak cari.
   useEffect(() => {
@@ -183,6 +210,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
 
   return (
     <div>
+      <KopDaftar tahun={tahun} jumlah={list.length} />
       {/* Cari + urut */}
       <div className="mt-4 flex flex-wrap gap-2 print:hidden">
         <div className="relative flex-1 min-w-[16rem]">
@@ -246,7 +274,13 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
             Reset
           </Button>
         )}
-        <TombolCetak />
+        <button
+          type="button"
+          onClick={cetakDaftar}
+          className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-xs font-semibold hover:bg-secondary print:hidden"
+        >
+          Cetak
+        </button>
         {bolehTulis && (
           <a href={`/api/ekspor?${qsEkspor.toString()}`}>
             <Button variant="outline" size="sm">
