@@ -123,20 +123,49 @@ export default async function Dashboard() {
 
   return (
     <div className="mx-auto max-w-6xl">
-      {/* Header + aksi */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-sm text-muted-foreground">Selamat datang, {username}</p>
-          <h1 className="font-headline mt-0.5 text-2xl font-bold tracking-tight md:text-3xl">
-            Dashboard
+      {/* Hero ala landing page: foto latar + overlay + sapaan */}
+      <section className="relative overflow-hidden rounded-xl border border-border">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/landing-hero.jpg"
+          alt="Anggota TBM ALERT berlatih evakuasi korban dengan tandu"
+          className="absolute inset-0 h-full w-full object-cover contrast-110 grayscale"
+        />
+        <div className="absolute inset-0 bg-black/70" />
+        <div
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 85% 10%, rgba(237,93,74,0.45), transparent 45%), radial-gradient(circle at 10% 95%, rgba(237,93,74,0.30), transparent 40%)",
+          }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-60"
+          style={{
+            background:
+              "repeating-linear-gradient(135deg, transparent 0 38px, rgba(237,93,74,0.08) 38px 39px)",
+          }}
+        />
+        <div className="relative flex flex-col gap-1 p-6 md:p-8">
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">TBM ALERT FKIK UMY</p>
+          <h1 className="font-headline text-2xl font-bold tracking-tight text-white md:text-3xl">
+            Selamat datang, {username}
           </h1>
+          <p className="text-sm text-white/70">Pusat data dan arsip TBM ALERT FKIK UMY</p>
         </div>
+      </section>
+
+      {/* Aksi cepat */}
+      <div className="mt-4 flex flex-wrap items-center gap-3">
         <Link
           href="/cari"
           className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#ED5D4A]"
         >
           Cari anggota
         </Link>
+        <span className="text-sm text-muted-foreground">
+          {total} anggota terdata di {ringkasan.length} angkatan
+        </span>
       </div>
 
       {/* KPI cards */}
