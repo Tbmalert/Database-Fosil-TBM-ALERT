@@ -52,13 +52,13 @@ export default async function Landing() {
         className="relative z-10 flex flex-1 flex-col items-center justify-center"
         style={{ gap: 20, maxWidth: 520 }}
       >
-        {/* Logo bulat — persis struktur aslinya */}
+        {/* Logo bulat di latar hitam — sesuai gaya logo komponen */}
         <div
           style={{
             width: 96,
             height: 96,
             borderRadius: "50%",
-            background: "#EFEDEC",
+            background: "#000",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
