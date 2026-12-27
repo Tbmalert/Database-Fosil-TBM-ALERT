@@ -155,19 +155,6 @@ export default async function Dashboard() {
         </div>
       </section>
 
-      {/* Aksi cepat */}
-      <div className="mt-4 flex flex-wrap items-center gap-3">
-        <Link
-          href="/cari"
-          className="rounded-md bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#ED5D4A]"
-        >
-          Cari anggota
-        </Link>
-        <span className="text-sm text-muted-foreground">
-          {total} anggota terdata di {ringkasan.length} angkatan
-        </span>
-      </div>
-
       {/* KPI cards */}
       <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">

@@ -38,7 +38,7 @@ export default async function Detail({
 
   return (
     <div className="max-w-2xl">
-      <Kembali ke={`/data/${tahun}`} label={`← Kembali ke data ${tahun}`} />
+      <Kembali ke={`/data/${tahun}`} label="← Kembali" />
       <h1 className="mt-2 text-2xl font-semibold">{anggota["Nama Lengkap"]}</h1>
       <p className="mt-0.5 text-sm text-muted-foreground">{anggota["Divisi/Jabatan Terakhir"] || "—"}</p>
 
