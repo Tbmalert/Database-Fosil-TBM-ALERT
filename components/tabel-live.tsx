@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast";
 import type { Anggota, Kolom } from "@/lib/schema";
 
-/** Kop + watermark untuk cetak daftar (ditambahkan ke body saat print). */
+/** Kop + watermark untuk cetak daftar (muncul saat print via CSS). */
 function KopDaftar({ tahun, jumlah }: { tahun: string; jumlah: number }) {
   return (
     <div id="cetak-daftar-kop" className="hidden">
@@ -26,7 +26,6 @@ function KopDaftar({ tahun, jumlah }: { tahun: string; jumlah: number }) {
       <div className="watermark" aria-hidden>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/tbm.png" alt="" className="watermark-logo" />
-        <p className="watermark-teks">TBM ALERT FKIK UMY</p>
       </div>
     </div>
   );
@@ -450,7 +449,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                                     className="inline-flex items-center gap-1 hover:underline"
                                   >
                                     {tampilHp(a[k]) || "—"}
-                                    <span aria-hidden className="text-[10px]">↗</span>
+                                    <span aria-hidden className="text-[10px] print:hidden">↗</span>
                                   </a>
                                 ) : (
                                   tampilHp(a[k]) || "—"
@@ -467,7 +466,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
                                       className="inline-flex items-center gap-1 hover:underline"
                                     >
                                       {a[k]}
-                                      <span aria-hidden className="text-[10px]">↗</span>
+                                      <span aria-hidden className="text-[10px] print:hidden">↗</span>
                                     </a>
                                   ) : (
                                     a[k]

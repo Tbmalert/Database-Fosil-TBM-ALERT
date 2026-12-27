@@ -95,7 +95,7 @@ export default async function Detail({
                     className="inline-flex items-center gap-1 hover:underline"
                   >
                     {k === "Nomor HP" ? tampilHp(anggota[k]) || anggota[k] : anggota[k]}
-                    <span aria-hidden className="text-[10px]">↗</span>
+                    <span aria-hidden className="text-[10px] print:hidden">↗</span>
                   </a>
                 ) : k === "Nomor HP"
                   ? tampilHp(anggota[k]) || "—"

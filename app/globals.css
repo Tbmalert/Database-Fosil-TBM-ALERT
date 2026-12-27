@@ -115,11 +115,11 @@
     display: none;
   }
 
-  /* Mode cetak detail: hanya #cetak-detail yang tampil. */
-  body.print-detail *:not(#cetak-detail):not(#cetak-detail *) {
+  /* Mode cetak detail: hanya #cetak-detail yang tampil (portal langsung di body). */
+  body.print-detail > *:not(#cetak-detail-portal) {
     display: none !important;
   }
-  body.print-detail #cetak-detail {
+  body.print-detail #cetak-detail-portal > #cetak-detail {
     display: block !important;
   }
   #cetak-detail {

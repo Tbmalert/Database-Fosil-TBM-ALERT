@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 /**
  * Cetak detail satu anggota: kop hitam (logo + judul), data di kiri,
@@ -41,6 +42,9 @@ export function CetakDetail({
     document.body.classList.remove("print-detail");
   }
 
+  const [terpasang, setTerpasang] = useState(false);
+  useEffect(() => setTerpasang(true), []);
+
   return (
     <>
       <button
@@ -51,7 +55,10 @@ export function CetakDetail({
         Cetak detail
       </button>
 
-      <div id="cetak-detail" className="hidden">
+      {terpasang &&
+        createPortal(
+          <div id="cetak-detail-portal">
+            <div id="cetak-detail">
         {/* Kop atas: latar hitam, logo + judul */}
         <div className="kop-cetak">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,11 +69,10 @@ export function CetakDetail({
           </div>
         </div>
 
-        {/* Watermark */}
+        {/* Watermark: logo saja di tengah tiap halaman */}
         <div className="watermark" aria-hidden>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/tbm.png" alt="" className="watermark-logo" />
-          <p className="watermark-teks">TBM ALERT FKIK UMY</p>
         </div>
 
         {/* Isi: data kiri, QR kanan */}
@@ -100,7 +106,10 @@ export function CetakDetail({
         <div className="kop-bawah">
           <p>Cetak dari Database Fosil TBM ALERT · FKIK UMY</p>
         </div>
-      </div>
+            </div>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }
