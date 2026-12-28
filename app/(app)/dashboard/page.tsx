@@ -79,24 +79,8 @@ export default async function Dashboard() {
         </div>
       </section>
 
-      {/* KPI cards */}
-      <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-          <div className="flex items-start justify-between">
-            <p className="text-sm font-medium text-muted-foreground">Total data</p>
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5 text-primary/40" aria-hidden>
-              <ellipse cx="10" cy="4.5" rx="6.5" ry="2.5" />
-              <path d="M3.5 8c0 1.4 2.9 2.5 6.5 2.5S16.5 9.4 16.5 8v2.5c0 1.4-2.9 2.5-6.5 2.5S3.5 11.9 3.5 10.5V8Z" opacity=".7" />
-              <path d="M3.5 13.5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5V16c0 1.4-2.9 2.5-6.5 2.5S3.5 17.4 3.5 16v-2.5Z" opacity=".4" />
-            </svg>
-          </div>
-          <p className="angka mt-2 text-3xl font-bold tracking-tight">{total}</p>
-          <p className="mt-1 text-xs text-muted-foreground">dari {ringkasan.length} sheet database</p>
-        </div>
-      </div>
-
-      {/* Donut */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
+      {/* Donut + total data */}
+      <div className="mt-5 grid gap-4 lg:grid-cols-5">
         {/* Donut per tahun */}
         <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
           <div className="flex items-center justify-between">
@@ -129,6 +113,20 @@ export default async function Dashboard() {
             </div>
           )}
         </section>
+
+        {/* Total data */}
+        <div className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
+          <div className="flex items-start justify-between">
+            <p className="text-sm font-medium text-muted-foreground">Total data</p>
+            <svg viewBox="0 0 20 20" fill="currentColor" className="h-5 w-5 text-primary/40" aria-hidden>
+              <ellipse cx="10" cy="4.5" rx="6.5" ry="2.5" />
+              <path d="M3.5 8c0 1.4 2.9 2.5 6.5 2.5S16.5 9.4 16.5 8v2.5c0 1.4-2.9 2.5-6.5 2.5S3.5 11.9 3.5 10.5V8Z" opacity=".7" />
+              <path d="M3.5 13.5c0 1.4 2.9 2.5 6.5 2.5s6.5-1.1 6.5-2.5V16c0 1.4-2.9 2.5-6.5 2.5S3.5 17.4 3.5 16v-2.5Z" opacity=".4" />
+            </svg>
+          </div>
+          <p className="angka mt-2 text-3xl font-bold tracking-tight">{total}</p>
+          <p className="mt-1 text-xs text-muted-foreground">dari {ringkasan.length} sheet database</p>
+        </div>
       </div>
 
       {/* Kesehatan + runtime */}

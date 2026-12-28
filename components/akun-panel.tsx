@@ -59,16 +59,13 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
           />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="nomorAlert">Nomor ALERT (opsional)</Label>
+          <Label htmlFor="nomorAlert">Nomor ALERT</Label>
           <Input
             id="nomorAlert"
             value={baru.nomorAlert}
             onChange={(e) => setBaru({ ...baru, nomorAlert: e.target.value })}
             placeholder="contoh: 2025//XXVII/02"
           />
-          <p className="text-xs text-muted-foreground">
-            Diisi → username otomatis dari nomor alert (login pakai nomor alert).
-          </p>
         </div>
         <div className="space-y-1.5">
           <Label htmlFor="username">Username {baru.nomorAlert.trim() ? "(opsional)" : "(wajib)"}</Label>
