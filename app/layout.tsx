@@ -6,9 +6,27 @@ export const metadata: Metadata = {
   title: "Database Fosil TBM ALERT",
   description: "Database anggota TBM ALERT",
   manifest: "/manifest.webmanifest",
+  applicationName: "Database Fosil TBM ALERT",
   icons: {
-    icon: ["/icon-192.png", "/icon-512.png"],
+    icon: [
+      { url: "/tbm-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/tbm.png", sizes: "512x512", type: "image/png" },
+    ],
     apple: "/apple-touch-icon.png",
+  },
+  openGraph: {
+    title: "Database Fosil TBM ALERT",
+    description: "Pusat data dan arsip anggota TBM ALERT FKIK UMY",
+    siteName: "Fosil ALERT",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Database Fosil TBM ALERT" }],
+    locale: "id_ID",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Database Fosil TBM ALERT",
+    description: "Pusat data dan arsip anggota TBM ALERT FKIK UMY",
+    images: ["/og.png"],
   },
   appleWebApp: {
     capable: true,
