@@ -4,6 +4,7 @@ import { wajibSesi } from "@/lib/auth";
 import { dataDashboard } from "@/lib/data";
 import { kesehatanDashboard } from "@/lib/kesehatan";
 import { Donut } from "@/components/donut-info";
+import { versiNext } from "@/lib/kesehatan";
 
 /** Palet warna donut per tahun (berputar bila tahunnya lebih banyak). */
 const WARNA = [
@@ -154,7 +155,7 @@ export default async function Dashboard() {
             <KartuStatus label="Uptime" nilai={kesehatan.uptime} baik />
             <KartuStatus label="Memori" nilai={`${memoriMb} MB`} baik={memoriMb < 1024} />
             <KartuStatus label="Node.js" nilai={kesehatan.node} baik />
-            <KartuStatus label="Next.js" nilai="15.5.6" baik />
+            <KartuStatus label="Next.js" nilai={versiNext()} baik />
           </div>
         </section>
       </div>

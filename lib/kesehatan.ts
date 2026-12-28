@@ -1,10 +1,24 @@
 import { daftarTahun, bacaBanyakTahun, daftarLog, daftarTerhapus, SheetError } from "./sheets";
 import { daftarTahunTersembunyi } from "./pengaturan-tahun";
+import { readFileSync } from "node:fs";
 
 /**
  * lib/kesehatan.ts - data kesehatan untuk dashboard:
  * Google Sheets hidup, jumlah sheet/baris, log, dan runtime proses.
  */
+
+/** Versi Next.js dari package.json (sekali baca per proses). */
+let versiNextCache: string | null = null;
+export function versiNext(): string {
+  if (versiNextCache) return versiNextCache;
+  try {
+    const pkg = JSON.parse(readFileSync("node_modules/next/package.json", "utf8")) as { version?: string };
+    versiNextCache = pkg.version || "?";
+  } catch {
+    versiNextCache = "?";
+  }
+  return versiNextCache;
+}
 
 export type Kesehatan = {
   sheets: string;
