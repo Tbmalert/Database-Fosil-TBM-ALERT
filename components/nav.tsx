@@ -6,7 +6,7 @@ import { useState } from "react";
 import {
   LayoutDashboard, Search, Database, Trash2, Users, ScrollText, Settings, User, Menu, X,
 } from "lucide-react";
-import { bolehKelolaAkun, bolehTulis, type Peran } from "@/lib/roles";
+import { bolehKelolaAkun, bolehTulis, namaTampil, type Peran } from "@/lib/roles";
 import { TombolKeluar } from "@/components/tombol-keluar";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoTbm } from "@/components/logo-tbm";
@@ -39,7 +39,8 @@ function menuUntuk(peran: Peran) {
   });
 }
 
-export function Header({ peran, email }: { peran: Peran; email: string }) {
+export function Header({ peran, email, nama, jabatan }: { peran: Peran; email: string; nama: string; jabatan: string | null }) {
+  const tampil = namaTampil(nama, jabatan);
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card print:hidden">
       <div className="flex h-14 items-center justify-between gap-3 px-4">
@@ -51,13 +52,13 @@ export function Header({ peran, email }: { peran: Peran; email: string }) {
         </Link>
         <div className="flex items-center gap-3 md:hidden">
           <ThemeToggle />
-          <span className="max-w-[9rem] truncate text-xs text-muted-foreground">{email}</span>
+          <span className="max-w-[9rem] truncate text-xs text-muted-foreground">{tampil}</span>
           <TombolKeluar />
         </div>
         <div className="hidden items-center gap-3 md:flex">
           <ThemeToggle />
           <span className="hidden max-w-[16rem] truncate text-xs text-muted-foreground md:block">
-            {email} · {peran}
+            {tampil} · {peran}
           </span>
         </div>
       </div>
