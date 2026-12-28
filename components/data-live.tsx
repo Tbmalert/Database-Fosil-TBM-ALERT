@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { BuatTahun } from "@/components/buat-tahun";
+import { MenuTahun } from "@/components/menu-tahun";
 import { Button } from "@/components/ui/button";
 
 type Ringkasan = { tahun: string; jumlah: number };
@@ -131,25 +132,31 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
         {tampil.map((x) => {
           const juara = x.jumlah === maks && x.jumlah > 0;
           return (
-            <Link
+            <div
               key={x.tahun}
-              href={`/data/${x.tahun}`}
-              className="group rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-primary/40 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
+              className="group relative rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition hover:border-primary/40 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)]"
             >
               <div className="flex items-start justify-between">
-                <p className="angka font-headline text-2xl font-bold tracking-tight">{x.tahun}</p>
-                {juara && (
-                  <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
-                    Terbanyak
-                  </span>
-                )}
+                <Link href={`/data/${x.tahun}`} className="angka font-headline text-2xl font-bold tracking-tight">
+                  {x.tahun}
+                </Link>
+                <div className="flex items-center gap-1">
+                  {juara && (
+                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary">
+                      Terbanyak
+                    </span>
+                  )}
+                  <MenuTahun tahun={x.tahun} bolehTulis={boleh} />
+                </div>
               </div>
-              <p className="angka mt-2 text-3xl font-bold tracking-tight text-primary">{x.jumlah}</p>
-              <p className="mt-1 text-xs text-muted-foreground">anggota terdaftar</p>
-              <p className="mt-3 text-sm font-semibold text-primary opacity-0 transition group-hover:opacity-100">
-                Buka tabel data →
-              </p>
-            </Link>
+              <Link href={`/data/${x.tahun}`}>
+                <p className="angka mt-2 text-3xl font-bold tracking-tight text-primary">{x.jumlah}</p>
+                <p className="mt-1 text-xs text-muted-foreground">anggota terdaftar</p>
+                <p className="mt-3 text-sm font-semibold text-primary opacity-0 transition group-hover:opacity-100">
+                  Buka tabel data →
+                </p>
+              </Link>
+            </div>
           );
         })}
       </div>

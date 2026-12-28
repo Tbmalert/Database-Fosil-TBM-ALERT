@@ -545,11 +545,9 @@ export function infoEnv(): Record<string, string> {
   };
 }
 
-/**
- * Buat sheet tahun baru: struktur sama seperti sheet asli —
+/** Buat sheet tahun baru: struktur sama seperti sheet asli —
  * 5 baris judul/kepengurusan kosong, header KOLOM di baris 6.
- * Tolak bila sheet sudah ada.
- */
+ * Tolak bila sheet sudah ada. */
 export async function buatSheetTahun(tahun: string, oleh: string): Promise<void> {
   const p = tahunSchema.safeParse(tahun);
   if (!p.success) throw new SheetError("Tahun tidak valid", 400);
@@ -578,4 +576,20 @@ export async function buatSheetTahun(tahun: string, oleh: string): Promise<void>
   );
 
   await catatLog(oleh, "buat-tahun", "data", tahun, "", `Sheet tahun ${tahun} dibuat`);
+}
+
+/** Hapus satu sheet tahun (beserta isinya). Tolak bila sheet tidak ditemukan. */
+export async function hapusSheetTahun(tahun: string, oleh: string): Promise<void> {
+  const p = tahunSchema.safeParse(tahun);
+  if (!p.success) throw new SheetError("Tahun tidak valid", 400);
+
+  const id = await sheetIdDari(tahun);
+  await retry(() =>
+    client().spreadsheets.batchUpdate({
+      spreadsheetId: spreadsheetId(),
+      requestBody: { requests: [{ deleteSheet: { sheetId: id } }] },
+    })
+  );
+
+  await catatLog(oleh, "hapus-tahun", "data", tahun, "", `Sheet tahun ${tahun} dihapus`);
 }
