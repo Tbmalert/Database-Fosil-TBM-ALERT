@@ -39,14 +39,6 @@ export default async function Landing() {
         }}
       />
 
-      {/* Garis diagonal tipis */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background: "repeating-linear-gradient(135deg, transparent 0 38px, rgba(237,93,74,0.10) 38px 39px)",
-        }}
-      />
-
       {/* Konten tengah */}
       <main
         className="relative z-10 flex flex-1 flex-col items-center justify-center"
