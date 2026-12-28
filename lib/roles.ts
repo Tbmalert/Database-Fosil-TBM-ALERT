@@ -63,3 +63,8 @@ export function bolehTulis(peran: Peran | null): boolean {
 export function bolehKelolaAkun(peran: Peran | null): boolean {
   return peran === "superadmin";
 }
+
+/** Admin ke atas boleh mengelola akun (melihat & membuat). */
+export function bolehKelolaAkunTulis(peran: Peran | null): boolean {
+  return peran === "admin" || peran === "superadmin";
+}

@@ -44,7 +44,7 @@ export function BuatTahun() {
   if (!buka) {
     return (
       <Button variant="outline" size="sm" onClick={() => setBuka(true)}>
-        + Tahun baru
+        Tambah Data
       </Button>
     );
   }

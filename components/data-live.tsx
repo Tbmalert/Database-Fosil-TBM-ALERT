@@ -92,7 +92,7 @@ export function DataLive({
         {boleh && (
           <div className="flex items-center gap-2">
             <a href="/api/ekspor-semua">
-              <Button variant="outline">Ekspor semua</Button>
+              <Button variant="outline">Ekspor</Button>
             </a>
             <BuatTahun />
           </div>

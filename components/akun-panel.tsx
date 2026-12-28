@@ -11,7 +11,7 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
   const router = useRouter();
   const [pesan, setPesan] = useState("");
   const [galat, setGalat] = useState("");
-  const [baru, setBaru] = useState({ username: "", password: "", peran: "admin" });
+  const [baru, setBaru] = useState({ nama: "", nomorAlert: "", username: "", password: "", peran: "admin" });
   const [pwMassal, setPwMassal] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
 
@@ -35,7 +35,7 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
 
   async function buat(e: React.FormEvent) {
     e.preventDefault();
-    if (await kirim("POST", baru)) setBaru({ username: "", password: "", peran: "admin" });
+    if (await kirim("POST", baru)) setBaru({ nama: "", nomorAlert: "", username: "", password: "", peran: "admin" });
   }
 
   async function resetPassword(a: AkunRingkas) {
@@ -49,13 +49,35 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
       <form onSubmit={buat} className="max-w-lg space-y-3 rounded-lg border bg-card p-4">
         <p className="font-medium">Buat akun baru</p>
         <div className="space-y-1.5">
-          <Label htmlFor="username">Username</Label>
+          <Label htmlFor="nama">Nama</Label>
+          <Input
+            id="nama"
+            value={baru.nama}
+            onChange={(e) => setBaru({ ...baru, nama: e.target.value })}
+            placeholder="Nama lengkap"
+            required
+          />
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="nomorAlert">Nomor ALERT (opsional)</Label>
+          <Input
+            id="nomorAlert"
+            value={baru.nomorAlert}
+            onChange={(e) => setBaru({ ...baru, nomorAlert: e.target.value })}
+            placeholder="contoh: 2025//XXVII/02"
+          />
+          <p className="text-xs text-muted-foreground">
+            Diisi → username otomatis dari nomor alert (login pakai nomor alert).
+          </p>
+        </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="username">Username {baru.nomorAlert.trim() ? "(opsional)" : "(wajib)"}</Label>
           <Input
             id="username"
             value={baru.username}
             onChange={(e) => setBaru({ ...baru, username: e.target.value })}
             autoCapitalize="none"
-            required
+            disabled={Boolean(baru.nomorAlert.trim())}
           />
         </div>
         <div className="space-y-1.5">
@@ -131,6 +153,8 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
         <table className="w-full text-sm">
           <thead className="bg-secondary text-left">
             <tr>
+              <th className="px-3 py-2 font-medium">Nama</th>
+              <th className="px-3 py-2 font-medium">Nomor ALERT</th>
               <th className="px-3 py-2 font-medium">Username</th>
               <th className="px-3 py-2 font-medium">Peran</th>
               <th className="px-3 py-2 font-medium">Status</th>
@@ -140,7 +164,9 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
           <tbody>
             {awal.map((a) => (
               <tr key={a.uid} className="border-t align-top">
-                <td className="px-3 py-2">{a.username}</td>
+                <td className="px-3 py-2 font-medium">{a.username}</td>
+                <td className="px-3 py-2 angka">{a.nomorAlert || "—"}</td>
+                <td className="px-3 py-2 text-muted-foreground">{a.email.split("@")[0]}</td>
                 <td className="px-3 py-2">
                   <select
                     value={a.peran ?? ""}

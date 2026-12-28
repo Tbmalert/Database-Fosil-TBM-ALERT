@@ -7,6 +7,8 @@ export type AkunRingkas = {
   email: string;
   peran: Peran | null;
   nonaktif: boolean;
+  /** Nomor alert (custom claim), jika akun ALERT. */
+  nomorAlert?: string;
 };
 
 /** Daftar akun untuk halaman kelola (tanpa hash password). */
@@ -24,6 +26,7 @@ export async function daftarAkun(): Promise<AkunRingkas[]> {
         email: u.email || "",
         peran: p.success ? p.data : null,
         nonaktif: u.disabled,
+        nomorAlert: typeof u.customClaims?.nomorAlert === "string" ? u.customClaims.nomorAlert : undefined,
       });
     }
     pageToken = res.pageToken;

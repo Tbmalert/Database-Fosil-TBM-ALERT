@@ -1,38 +1,53 @@
 import { sesiApi } from "@/lib/auth";
-import { bolehKelolaAkun, peranSchema, usernameSchema, passwordSchema, usernameKeEmail } from "@/lib/roles";
+import { bolehKelolaAkun, bolehKelolaAkunTulis, peranSchema, usernameSchema, passwordSchema, usernameKeEmail, nomorAlertKeUsername } from "@/lib/roles";
 import { adminAuth } from "@/lib/firebase-admin";
 import { daftarAkun } from "@/lib/akun";
 
-/** GET /api/akun → daftar akun (super admin). */
+/** GET /api/akun → daftar akun (admin ke atas). */
 export async function GET() {
   const s = await sesiApi();
   if (s instanceof Response) return s;
-  if (!bolehKelolaAkun(s.peran)) return Response.json({ pesan: "Hanya super admin." }, { status: 403 });
+  if (!bolehKelolaAkunTulis(s.peran)) return Response.json({ pesan: "Hanya admin." }, { status: 403 });
   return Response.json(await daftarAkun());
 }
 
-/** POST /api/akun → buat akun {username, password, peran}. */
+/** POST /api/akun → buat akun. Body: {nama?, nomorAlert?, username?, password, peran}. */
 export async function POST(req: Request) {
   const s = await sesiApi();
   if (s instanceof Response) return s;
-  if (!bolehKelolaAkun(s.peran)) return Response.json({ pesan: "Hanya super admin." }, { status: 403 });
+  if (!bolehKelolaAkunTulis(s.peran)) return Response.json({ pesan: "Hanya admin." }, { status: 403 });
 
   const body = await req.json().catch(() => null);
-  const u = usernameSchema.safeParse(body?.username);
   const p = passwordSchema.safeParse(body?.password);
   const r = peranSchema.safeParse(body?.peran);
-  if (!u.success) return Response.json({ pesan: u.error.issues[0].message }, { status: 400 });
   if (!p.success) return Response.json({ pesan: p.error.issues[0].message }, { status: 400 });
   if (!r.success) return Response.json({ pesan: "Peran tidak valid" }, { status: 400 });
 
-  const email = usernameKeEmail(u.data);
+  // Kalau ada nomor alert, username diambil dari nomor alert; kalau tidak, dari username manual.
+  let username = "";
+  if (typeof body?.nomorAlert === "string" && body.nomorAlert.trim()) {
+    const nomor = nomorAlertKeUsername(body.nomorAlert);
+    if (!nomor) return Response.json({ pesan: "Format nomor alert tidak valid" }, { status: 400 });
+    username = nomor;
+  } else {
+    const u = usernameSchema.safeParse(body?.username);
+    if (!u.success) return Response.json({ pesan: u.error.issues[0].message }, { status: 400 });
+    username = u.data;
+  }
+  const nama = typeof body?.nama === "string" && body.nama.trim() ? body.nama.trim() : username;
+
+  const email = usernameKeEmail(username);
   try {
-    const baru = await adminAuth().createUser({ email, password: p.data, displayName: u.data });
-    await adminAuth().setCustomUserClaims(baru.uid, { peran: r.data });
+    const baru = await adminAuth().createUser({ email, password: p.data, displayName: nama });
+    const claims: Record<string, unknown> = { peran: r.data };
+    if (typeof body?.nomorAlert === "string" && body.nomorAlert.trim()) {
+      claims.nomorAlert = body.nomorAlert.trim();
+    }
+    await adminAuth().setCustomUserClaims(baru.uid, claims);
     return Response.json({ ok: true, uid: baru.uid }, { status: 201 });
   } catch (e) {
     const pesan = (e as { code?: string }).code === "auth/email-already-exists"
-      ? "Username sudah dipakai."
+      ? "Username/nomor alert sudah dipakai."
       : "Gagal membuat akun.";
     return Response.json({ pesan }, { status: 400 });
   }

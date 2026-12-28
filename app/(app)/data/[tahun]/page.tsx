@@ -52,7 +52,7 @@ export default async function DaftarData({
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href="/data" className="tautan text-xs">
-            ← Semua tahun
+            ← Kembali
           </Link>
           <h1 className="font-headline mt-0.5 text-2xl font-bold tracking-tight md:text-3xl">
             Angkatan {tahun}
