@@ -7,7 +7,6 @@ import { daftarTahunTersembunyi } from "@/lib/pengaturan-tahun";
 import { URUTAN, type Urutan } from "@/lib/urutan";
 import { tahunSchema, type Anggota } from "@/lib/schema";
 import { TabelLive } from "@/components/tabel-live";
-import { TombolPengaturanTahun } from "@/components/tombol-pengaturan-tahun";
 
 export default async function DaftarData({
   params,
@@ -65,13 +64,6 @@ export default async function DaftarData({
           </h1>
           <p className="angka mt-1 text-sm text-muted-foreground">{list.length} orang</p>
         </div>
-        <TombolPengaturanTahun
-          tahun={tahun}
-          tersembunyi={tersembunyi}
-          bolehTulis={bolehTulis(sesi.peran)}
-          className="rounded-md border border-border bg-card px-3 text-sm hover:bg-secondary"
-          label={`Pengaturan angkatan ${tahun}`}
-        />
       </div>
 
       {/* Pemilih tahun */}
@@ -98,6 +90,7 @@ export default async function DaftarData({
         qAwal={q}
         urutAwal={urut}
         bolehTulis={bolehTulis(sesi.peran)}
+        tersembunyi={tersembunyi}
       />
     </div>
   );

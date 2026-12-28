@@ -7,6 +7,7 @@ import { URUTAN, type Urutan } from "@/lib/urutan";
 import { tampilHp } from "@/lib/hp";
 import { tautanKontak } from "@/lib/tautan-kontak";
 import { AksiBaris } from "@/components/aksi-baris";
+import { TombolPengaturanTahun } from "@/components/tombol-pengaturan-tahun";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast";
 import type { Anggota, Kolom } from "@/lib/schema";
@@ -65,13 +66,15 @@ type Props = {
   qAwal: string;
   urutAwal: Urutan;
   bolehTulis: boolean;
+  /** Tahun disembunyikan dari daftar (untuk dialog pengaturan). */
+  tersembunyi?: boolean;
 };
 
 /**
  * Tabel satu tahun dengan pencarian live (cache awal dari server,
  * query berikutnya ambil /api/data/<tahun> tanpa reload halaman).
  */
-export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
+export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembunyi = false }: Props) {
   const toast = useToast();
   const inputCari = useRef<HTMLInputElement>(null);
 
@@ -273,13 +276,15 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis }: Props) {
             Reset
           </Button>
         )}
-        <button
-          type="button"
-          onClick={cetakDaftar}
-          className="inline-flex h-8 items-center rounded-md border border-border bg-card px-3 text-xs font-semibold hover:bg-secondary print:hidden"
-        >
+        <Button variant="outline" size="sm" onClick={cetakDaftar}>
           Cetak
-        </button>
+        </Button>
+        <TombolPengaturanTahun
+          tahun={tahun}
+          tersembunyi={tersembunyi}
+          bolehTulis={bolehTulis}
+          mode="tombol"
+        />
         {bolehTulis && (
           <a href={`/api/ekspor?${qsEkspor.toString()}`}>
             <Button variant="outline" size="sm">
