@@ -60,6 +60,25 @@ const KOLOM_TABEL = [...KOLOM_INTI, ...KOLOM_TAMBAHAN] as const;
 /** Kolom yang disembunyikan di layar kecil (< md) supaya tabel lega. */
 const KOLOM_SEMBUNYI_HP = [...KOLOM_TAMBAHAN, "Jenis Kelamin", "Divisi/Jabatan Terakhir", "Tanggal Lahir"] as const;
 
+/**
+ * Pengurus inti yang selalu ditaruh di atas tabel: Bos, Wabos 1/2,
+ * dan Koordinator Fosil (korsil). Cocokkan pola bebas dari isi
+ * kolom "Divisi/Jabatan Terakhir" (varian lama: "Bos/PH", "BOS/PH", dst.).
+ */
+const INTI: { label: string; cocok: (d: string) => boolean }[] = [
+  { label: "Bos", cocok: (d) => /^bos\b/i.test(d) },
+  { label: "Wabos 1", cocok: (d) => /wabos\s*1|wakil bos 1/i.test(d) },
+  { label: "Wabos 2", cocok: (d) => /wabos\s*2/i.test(d) },
+  { label: "Koordinator Fosil", cocok: (d) => /koor?\s*fosil|korsil/i.test(d) },
+];
+
+function pengurusInti(list: Anggota[]) {
+  return INTI.map(({ label, cocok }) => ({
+    label,
+    anggota: list.filter((a) => cocok(a["Divisi/Jabatan Terakhir"] || "")),
+  })).filter((g) => g.anggota.length > 0);
+}
+
 type Props = {
   tahun: string;
   awal: Anggota[];
@@ -354,6 +373,27 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
           </button>
         </div>
       )}
+      {pengurusInti(awal).length > 0 && (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4 print:hidden">
+          {pengurusInti(awal).map((g) => (
+            <div key={g.label} className="rounded-lg border border-border bg-card p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{g.label}</p>
+              <ul className="mt-1.5 space-y-1">
+                {g.anggota.map((a) => (
+                  <li key={a.ID}>
+                    <Link
+                      href={`/data/${tahun}/${a.ID}`}
+                      className="block truncate rounded px-1 py-0.5 text-sm font-medium hover:bg-secondary hover:text-primary"
+                    >
+                      {a["Nama Lengkap"]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
       {tampil.length === 0 ? (
         q ? (
           <p className="mt-4 text-sm text-muted-foreground">Nama “{q}” tidak ditemukan.</p>
@@ -438,7 +478,10 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
                       )}
                     >
                       {k === "Nama Lengkap" ? (
-                        <Link href={`/data/${tahun}/${a.ID}`} className="font-semibold hover:text-primary">
+                        <Link
+                          href={`/data/${tahun}/${a.ID}`}
+                          className="inline-block max-w-full truncate rounded border border-border bg-secondary/50 px-2 py-1 text-sm font-semibold text-foreground transition hover:border-primary/40 hover:bg-secondary hover:text-primary"
+                        >
                           {a[k] || "—"}
                         </Link>
                       ) : (
