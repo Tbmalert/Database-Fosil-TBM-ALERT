@@ -10,8 +10,9 @@ export const HEADER_PENGATURAN = ["Tahun", "Kunci", "Nilai"];
 
 export type PengaturanTahun = Record<string, Record<string, string>>;
 
-/** Baca semua pengaturan tahun. Sheet belum ada → kosong. */
+/** Baca semua pengaturan tahun. Sheet belum ada → dibuat dulu (kosong). */
 export async function bacaPengaturanTahun(): Promise<PengaturanTahun> {
+  await pastikanSheetPengaturan();
   const res = await retry(() =>
     client().spreadsheets.values.get({
       spreadsheetId: spreadsheetId(),
