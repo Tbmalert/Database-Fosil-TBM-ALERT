@@ -9,6 +9,24 @@ export const DOMAIN = "alert.local";
 export const PERAN = ["superadmin", "admin", "viewer"] as const;
 export type Peran = (typeof PERAN)[number];
 
+export const JABATAN = ["bos", "wabos", "koor", "anggota"] as const;
+export type Jabatan = (typeof JABATAN)[number];
+
+export const jabatanSchema = z.enum(JABATAN);
+
+export const LABEL_JABATAN: Record<Jabatan, string> = {
+  bos: "Bos",
+  wabos: "Wabos",
+  koor: "Koor",
+  anggota: "Anggota",
+};
+
+/** Nama tampil: nama depan; Bos dapat prefix "Bos ". */
+export function namaTampil(nama: string, jabatan: string | null | undefined): string {
+  const depan = (nama || "").trim().split(/\s+/)[0] || "?";
+  return jabatan === "bos" ? `Bos ${depan}` : depan;
+}
+
 export const peranSchema = z.enum(PERAN);
 
 /** Username: huruf kecil, angka, titik, garis bawah, minus. */

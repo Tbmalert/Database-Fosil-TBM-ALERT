@@ -1,5 +1,5 @@
 import { sesiApi } from "@/lib/auth";
-import { bolehKelolaAkun, bolehKelolaAkunTulis, peranSchema, usernameSchema, passwordSchema, usernameKeEmail, nomorAlertKeUsername } from "@/lib/roles";
+import { bolehKelolaAkun, bolehKelolaAkunTulis, peranSchema, jabatanSchema, usernameSchema, passwordSchema, usernameKeEmail, nomorAlertKeUsername } from "@/lib/roles";
 import { adminAuth } from "@/lib/firebase-admin";
 import { daftarAkun } from "@/lib/akun";
 
@@ -43,6 +43,11 @@ export async function POST(req: Request) {
     if (typeof body?.nomorAlert === "string" && body.nomorAlert.trim()) {
       claims.nomorAlert = body.nomorAlert.trim();
     }
+    if (typeof body?.jabatan === "string" && body.jabatan.trim()) {
+      const j = jabatanSchema.safeParse(body.jabatan);
+      if (!j.success) return Response.json({ pesan: "Jabatan tidak valid" }, { status: 400 });
+      claims.jabatan = j.data;
+    }
     await adminAuth().setCustomUserClaims(baru.uid, claims);
     return Response.json({ ok: true, uid: baru.uid }, { status: 201 });
   } catch (e) {
@@ -70,9 +75,20 @@ export async function PATCH(req: Request) {
     if (body?.peran !== undefined) {
       const r = peranSchema.safeParse(body.peran);
       if (!r.success) return Response.json({ pesan: "Peran tidak valid" }, { status: 400 });
-      await auth.setCustomUserClaims(uid, { peran: r.data });
+      const lama = (await auth.getUser(uid)).customClaims ?? {};
+      await auth.setCustomUserClaims(uid, { ...lama, peran: r.data });
       await auth.revokeRefreshTokens(uid);
       return Response.json({ ok: true, pesan: "Peran diubah. Pengguna harus login ulang." });
+    }
+    if (body?.jabatan !== undefined) {
+      const j = jabatanSchema.safeParse(body.jabatan);
+      if (!j.success) return Response.json({ pesan: "Jabatan tidak valid" }, { status: 400 });
+      const lama = (await auth.getUser(uid)).customClaims ?? {};
+      const baru = { ...lama };
+      if (j.data === "anggota") delete baru.jabatan; else baru.jabatan = j.data;
+      await auth.setCustomUserClaims(uid, baru);
+      await auth.revokeRefreshTokens(uid);
+      return Response.json({ ok: true, pesan: "Jabatan diubah. Pengguna harus login ulang." });
     }
     if (body?.password !== undefined) {
       const p = passwordSchema.safeParse(body.password);

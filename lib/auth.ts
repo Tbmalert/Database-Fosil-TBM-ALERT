@@ -7,7 +7,7 @@ import { peranDariClaims, type Peran } from "./roles";
 export const COOKIE = "sesi";
 export const SESI_HARI = 5;
 
-export type Sesi = { uid: string; email: string; nama: string; peran: Peran };
+export type Sesi = { uid: string; email: string; nama: string; peran: Peran; jabatan: string | null };
 
 /**
  * Verifikasi cookie sesi di server (cek pencabutan).
@@ -20,7 +20,8 @@ export async function sesiSekarang(): Promise<Sesi | null> {
     const d = await adminAuth().verifySessionCookie(c, true);
     const peran = peranDariClaims(d);
     if (!peran) return null;
-    return { uid: d.uid, email: d.email ?? "", nama: (d.name ?? "").trim(), peran };
+    const jabatan = typeof d.jabatan === "string" ? d.jabatan : null;
+    return { uid: d.uid, email: d.email ?? "", nama: (d.name ?? "").trim(), peran, jabatan };
   } catch {
     return null;
   }

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { wajibSesi } from "@/lib/auth";
 import { dataDashboard } from "@/lib/data";
 import { kesehatanDashboard } from "@/lib/kesehatan";
+import { namaTampil } from "@/lib/roles";
 import { Donut } from "@/components/donut-info";
 import { versiNext } from "@/lib/kesehatan";
 
@@ -36,7 +37,7 @@ export default async function Dashboard() {
   const { ringkasan } = await dataDashboard();
   const kesehatan = await kesehatanDashboard();
   const total = ringkasan.reduce((n, x) => n + x.jumlah, 0);
-  const username = sesi.email.split("@")[0];
+  const username = namaTampil(sesi.nama, sesi.jabatan);
   const mulai = process.uptime ? Date.now() - process.uptime() * 1000 : Date.now();
   const jamMulai = new Intl.DateTimeFormat("id-ID", {
     timeZone: "Asia/Jakarta",

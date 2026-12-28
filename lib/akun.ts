@@ -9,6 +9,8 @@ export type AkunRingkas = {
   nonaktif: boolean;
   /** Nomor alert (custom claim), jika akun ALERT. */
   nomorAlert?: string;
+  /** Jabatan (custom claim): bos/wabos/koor/anggota. */
+  jabatan: string | null;
 };
 
 /** Daftar akun untuk halaman kelola (tanpa hash password). */
@@ -27,6 +29,7 @@ export async function daftarAkun(): Promise<AkunRingkas[]> {
         peran: p.success ? p.data : null,
         nonaktif: u.disabled,
         nomorAlert: typeof u.customClaims?.nomorAlert === "string" ? u.customClaims.nomorAlert : undefined,
+        jabatan: typeof u.customClaims?.jabatan === "string" ? u.customClaims.jabatan : null,
       });
     }
     pageToken = res.pageToken;

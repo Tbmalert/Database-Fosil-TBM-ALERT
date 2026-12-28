@@ -11,7 +11,7 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
   const router = useRouter();
   const [pesan, setPesan] = useState("");
   const [galat, setGalat] = useState("");
-  const [baru, setBaru] = useState({ nama: "", nomorAlert: "", username: "", password: "", peran: "admin" });
+  const [baru, setBaru] = useState({ nama: "", nomorAlert: "", username: "", password: "", peran: "admin", jabatan: "anggota" });
   const [pwMassal, setPwMassal] = useState("");
   const [resetLoading, setResetLoading] = useState(false);
 
@@ -35,7 +35,7 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
 
   async function buat(e: React.FormEvent) {
     e.preventDefault();
-    if (await kirim("POST", baru)) setBaru({ nama: "", nomorAlert: "", username: "", password: "", peran: "admin" });
+    if (await kirim("POST", baru)) setBaru({ nama: "", nomorAlert: "", username: "", password: "", peran: "admin", jabatan: "anggota" });
   }
 
   async function resetPassword(a: AkunRingkas) {
@@ -100,6 +100,20 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
             <option value="superadmin">Super admin</option>
           </select>
         </div>
+        <div className="space-y-1.5">
+          <Label htmlFor="jabatan">Jabatan</Label>
+          <select
+            id="jabatan"
+            value={baru.jabatan}
+            onChange={(e) => setBaru({ ...baru, jabatan: e.target.value })}
+            className="h-11 w-full rounded-md border border-input bg-card px-2"
+          >
+            <option value="anggota">Anggota</option>
+            <option value="koor">Koor</option>
+            <option value="wabos">Wabos</option>
+            <option value="bos">Bos</option>
+          </select>
+        </div>
         <Button type="submit">Buat akun</Button>
       </form>
 
@@ -154,6 +168,7 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
               <th className="px-3 py-2 font-medium">Nomor ALERT</th>
               <th className="px-3 py-2 font-medium">Username</th>
               <th className="px-3 py-2 font-medium">Peran</th>
+              <th className="px-3 py-2 font-medium">Jabatan</th>
               <th className="px-3 py-2 font-medium">Status</th>
               <th className="px-3 py-2 font-medium">Aksi</th>
             </tr>
@@ -174,6 +189,18 @@ export function AkunPanel({ awal }: { awal: AkunRingkas[] }) {
                     <option value="viewer">Viewer</option>
                     <option value="admin">Admin</option>
                     <option value="superadmin">Super admin</option>
+                  </select>
+                </td>
+                <td className="px-3 py-2">
+                  <select
+                    value={a.jabatan ?? "anggota"}
+                    onChange={(e) => kirim("PATCH", { uid: a.uid, jabatan: e.target.value })}
+                    className="h-9 rounded-md border border-input bg-card px-2"
+                  >
+                    <option value="anggota">Anggota</option>
+                    <option value="koor">Koor</option>
+                    <option value="wabos">Wabos</option>
+                    <option value="bos">Bos</option>
                   </select>
                 </td>
                 <td className="px-3 py-2">{a.nonaktif ? "Nonaktif" : "Aktif"}</td>
