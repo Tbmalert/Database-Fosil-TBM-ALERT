@@ -1,6 +1,6 @@
 import { sesiApi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
-import { daftarTahun, bacaBanyakTahun, SheetError } from "@/lib/sheets";
+import { daftarTahunTampil, bacaBanyakTahun, SheetError } from "@/lib/sheets";
 import { buatXlsx, namaFileXlsx } from "@/lib/ekspor";
 
 /** GET /api/ekspor-semua → XLSX berisi semua sheet tahun (admin ke atas). */
@@ -10,7 +10,7 @@ export async function GET() {
   if (!bolehTulis(s.peran)) return Response.json({ pesan: "Ekspor hanya untuk admin." }, { status: 403 });
 
   try {
-    const tahun = await daftarTahun();
+    const tahun = await daftarTahunTampil();
     if (tahun.length === 0) return Response.json({ pesan: "Belum ada sheet tahun." }, { status: 404 });
     const semua = await bacaBanyakTahun(tahun);
     const buf = buatXlsx(semua);

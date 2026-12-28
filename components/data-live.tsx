@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { BuatTahun } from "@/components/buat-tahun";
-import { MenuTahun } from "@/components/menu-tahun";
+import { TombolPengaturanTahun } from "@/components/tombol-pengaturan-tahun";
 import { Button } from "@/components/ui/button";
 
 type Ringkasan = { tahun: string; jumlah: number };
@@ -13,7 +13,16 @@ type Ringkasan = { tahun: string; jumlah: number };
  * Menu Data: search bar live untuk tahun (dan anggota di dalamnya),
  * hasil filter tanpa reload. Cache hasil awal dari server.
  */
-export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; bolehTulis: boolean }) {
+export function DataLive({
+  awal,
+  bolehTulis: boleh,
+  tersembunyi = {},
+}: {
+  awal: Ringkasan[];
+  bolehTulis: boolean;
+  /** Tahun yang disembunyikan (tetap tampil di sini diberi tanda). */
+  tersembunyi?: Record<string, boolean>;
+}) {
   const [q, setQ] = useState("");
   const [data, setData] = useState<Ringkasan[]>(awal);
   const [loading, setLoading] = useState(false);
@@ -139,6 +148,11 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
               <div className="flex items-start justify-between">
                 <Link href={`/data/${x.tahun}`} className="angka font-headline text-2xl font-bold tracking-tight">
                   {x.tahun}
+                  {tersembunyi[x.tahun] && (
+                    <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 align-middle text-[10px] font-semibold text-muted-foreground">
+                      tersembunyi
+                    </span>
+                  )}
                 </Link>
                 <div className="flex items-center gap-1">
                   {juara && (
@@ -146,7 +160,11 @@ export function DataLive({ awal, bolehTulis: boleh }: { awal: Ringkasan[]; boleh
                       Terbanyak
                     </span>
                   )}
-                  <MenuTahun tahun={x.tahun} bolehTulis={boleh} />
+                  <TombolPengaturanTahun
+                    tahun={x.tahun}
+                    tersembunyi={Boolean(tersembunyi[x.tahun])}
+                    bolehTulis={boleh}
+                  />
                 </div>
               </div>
               <Link href={`/data/${x.tahun}`}>

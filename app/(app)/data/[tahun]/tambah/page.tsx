@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibSesi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
-import { daftarTahun } from "@/lib/sheets";
+import { daftarTahunTampil } from "@/lib/sheets";
 import { tahunSchema } from "@/lib/schema";
 import { FormAnggota } from "@/components/form-anggota";
 
@@ -11,7 +11,7 @@ export default async function Tambah({ params }: { params: Promise<{ tahun: stri
   const { tahun } = await params;
   if (!tahunSchema.safeParse(tahun).success) notFound();
   if (!bolehTulis(sesi.peran)) return <p className="text-sm text-muted-foreground">Kamu tidak punya akses untuk menambah data.</p>;
-  if (!(await daftarTahun()).includes(tahun)) notFound();
+  if (!(await daftarTahunTampil()).includes(tahun)) notFound();
 
   return (
     <div>

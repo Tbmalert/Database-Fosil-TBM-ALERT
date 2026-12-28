@@ -1,13 +1,15 @@
 import { daftarTahun, bacaBanyakTahun } from "./sheets";
+import { daftarTahunTersembunyi } from "./pengaturan-tahun";
 import type { Anggota } from "./schema";
 
 export type Ringkasan = { tahun: string; jumlah: number };
 
-/** Jumlah data per tahun (satu batchGet untuk semua sheet). */
+/** Jumlah data per tahun (satu batchGet untuk semua sheet). Hanya tahun tampil. */
 export async function ringkasanTahun(): Promise<Ringkasan[]> {
-  const tahun = await daftarTahun();
-  const data = await bacaBanyakTahun(tahun);
-  return tahun.map((t) => ({ tahun: t, jumlah: data.get(t)?.length ?? 0 }));
+  const [tahun, tersembunyi] = await Promise.all([daftarTahun(), daftarTahunTersembunyi()]);
+  const tampil = tahun.filter((t) => !tersembunyi.has(t));
+  const data = await bacaBanyakTahun(tampil);
+  return tampil.map((t) => ({ tahun: t, jumlah: data.get(t)?.length ?? 0 }));
 }
 
 export type Ultah = { tahun: string; ID: string; nama: string; tanggal: string; hari: number };

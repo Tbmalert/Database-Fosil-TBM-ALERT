@@ -2,10 +2,12 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibSesi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
-import { bacaTahun, daftarTahun, SheetError } from "@/lib/sheets";
+import { bacaTahun, daftarTahunTampil, SheetError } from "@/lib/sheets";
+import { daftarTahunTersembunyi } from "@/lib/pengaturan-tahun";
 import { URUTAN, type Urutan } from "@/lib/urutan";
 import { tahunSchema, type Anggota } from "@/lib/schema";
 import { TabelLive } from "@/components/tabel-live";
+import { TombolPengaturanTahun } from "@/components/tombol-pengaturan-tahun";
 
 export default async function DaftarData({
   params,
@@ -23,8 +25,9 @@ export default async function DaftarData({
   const urutRaw = typeof sp.urut === "string" ? sp.urut : "nama";
   const urut = (URUTAN as readonly string[]).includes(urutRaw) ? (urutRaw as Urutan) : "nama";
 
-  const tahunList = await daftarTahun();
+  const tahunList = await daftarTahunTampil();
   if (!tahunList.includes(tahun)) notFound();
+  const tersembunyi = (await daftarTahunTersembunyi()).has(tahun);
 
   let list: Anggota[];
   try {
@@ -54,9 +57,21 @@ export default async function DaftarData({
           </Link>
           <h1 className="font-headline mt-0.5 text-2xl font-bold tracking-tight md:text-3xl">
             Angkatan {tahun}
+            {tersembunyi && (
+              <span className="ml-2 rounded bg-secondary px-1.5 py-0.5 align-middle text-xs font-semibold text-muted-foreground">
+                tersembunyi
+              </span>
+            )}
           </h1>
           <p className="angka mt-1 text-sm text-muted-foreground">{list.length} orang</p>
         </div>
+        <TombolPengaturanTahun
+          tahun={tahun}
+          tersembunyi={tersembunyi}
+          bolehTulis={bolehTulis(sesi.peran)}
+          className="rounded-md border border-border bg-card px-3 text-sm hover:bg-secondary"
+          label={`Pengaturan angkatan ${tahun}`}
+        />
       </div>
 
       {/* Pemilih tahun */}

@@ -1,8 +1,8 @@
 import { sesiApi } from "@/lib/auth";
-import { daftarTahun, bacaBanyakTahun, SheetError } from "@/lib/sheets";
+import { daftarTahunTampil, bacaBanyakTahun, SheetError } from "@/lib/sheets";
 import { tampilHp } from "@/lib/hp";
 
-/** GET /api/cari?q= → cari nama di semua tahun (semua peran). */
+/** GET /api/cari?q= → cari nama di semua tahun tampil (semua peran). */
 export async function GET(req: Request) {
   const s = await sesiApi();
   if (s instanceof Response) return s;
@@ -10,7 +10,7 @@ export async function GET(req: Request) {
   if (q.length < 2) return Response.json({ pesan: "Isi minimal 2 huruf." }, { status: 400 });
 
   try {
-    const tahun = await daftarTahun();
+    const tahun = await daftarTahunTampil();
     const semua = await bacaBanyakTahun(tahun);
     const hasil = tahun
       .map((t) => ({

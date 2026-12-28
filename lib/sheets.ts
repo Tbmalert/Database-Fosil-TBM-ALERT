@@ -1,62 +1,12 @@
-import { google } from "googleapis";
+import { client, spreadsheetId, retry, SheetError } from "./sheets-core";
 import { KOLOM, anggotaKeBaris, barisKeAnggota, buatId, idSchema, tahunSchema, type Anggota } from "./schema";
-import { readFileSync } from "node:fs";
 
 /**
  * lib/sheets.ts - satu-satunya jalur ke Google Sheets.
  * Tanpa cache. Header salah = jangan menulis apa pun. Retry 429.
  */
 
-const KEY_PATH = process.env.SERVICE_ACCOUNT_PATH || "./service-account.json";
-
-let sheetsClient: ReturnType<typeof google.sheets> | null = null;
-
-function client() {
-  if (sheetsClient) return sheetsClient;
-  const email = process.env.SHEETS_CLIENT_EMAIL;
-  const keyEnv = process.env.SHEETS_PRIVATE_KEY;
-  let key: string;
-  if (keyEnv) {
-    key = keyEnv.replace(/\\n/g, "\n");
-  } else {
-    key = JSON.parse(readFileSync(KEY_PATH, "utf8")).private_key;
-  }
-  const auth = new google.auth.JWT({ email, key, scopes: ["https://www.googleapis.com/auth/spreadsheets"] });
-  sheetsClient = google.sheets({ version: "v4", auth });
-  return sheetsClient;
-}
-
-function spreadsheetId(): string {
-  const id = process.env.SPREADSHEET_ID;
-  if (!id) throw new SheetError("SPREADSHEET_ID belum diisi di environment", 500);
-  return id;
-}
-
-export class SheetError extends Error {
-  status: number;
-  constructor(message: string, status = 500) {
-    super(message);
-    this.status = status;
-  }
-}
-
-async function retry<T>(fn: () => Promise<T>, kali = 3): Promise<T> {
-  let lastErr: unknown;
-  for (let i = 0; i < kali; i++) {
-    try {
-      return await fn();
-    } catch (e) {
-      lastErr = e;
-      const status = (e as { code?: number }).code;
-      if (status === 429 || status === 500 || status === 503) {
-        await new Promise((r) => setTimeout(r, 500 * 2 ** i));
-        continue;
-      }
-      throw e;
-    }
-  }
-  throw lastErr;
-}
+export { SheetError, retry };
 
 /** Daftar semua sheet bernama 4 digit (tahun). */
 export async function daftarTahun(): Promise<string[]> {
@@ -68,6 +18,46 @@ export async function daftarTahun(): Promise<string[]> {
     .filter((t) => /^\d{4}$/.test(t))
     .sort();
   return titles;
+}
+
+/** Daftar tahun yang tidak disembunyikan (untuk halaman publik). */
+export async function daftarTahunTampil(): Promise<string[]> {
+  const { daftarTahunTersembunyi } = await import("./pengaturan-tahun");
+  const [semua, tersembunyi] = await Promise.all([daftarTahun(), daftarTahunTersembunyi()]);
+  return semua.filter((t) => !tersembunyi.has(t));
+}
+
+/** Ganti nama sheet tahun. Tolak bila tujuan sudah ada atau asal tidak ditemukan. */
+export async function gantiNamaTahun(lama: string, baru: string, oleh: string): Promise<void> {
+  const pLama = tahunSchema.safeParse(lama);
+  if (!pLama.success) throw new SheetError("Tahun asal tidak valid", 400);
+  if (!/^[A-Za-z0-9 _-]{1,40}$/.test(baru.trim())) {
+    throw new SheetError("Nama tahun baru tidak valid (maks 40, huruf/angka/spasi/-/_)", 400);
+  }
+  const baruBersih = baru.trim();
+
+  const meta = await retry(() =>
+    client().spreadsheets.get({ spreadsheetId: spreadsheetId(), fields: "sheets.properties(sheetId,title)" })
+  );
+  const asal = meta.data.sheets?.find((s) => s.properties?.title === lama);
+  const sheetIdAsal = asal?.properties?.sheetId;
+  if (sheetIdAsal === undefined || sheetIdAsal === null) throw new SheetError(`Sheet "${lama}" tidak ditemukan`, 404);
+  const bentrok = (meta.data.sheets || []).some((s) => s.properties?.title === baruBersih);
+  if (bentrok) throw new SheetError(`Sheet "${baruBersih}" sudah ada.`, 409);
+
+  await retry(() =>
+    client().spreadsheets.batchUpdate({
+      spreadsheetId: spreadsheetId(),
+      requestBody: {
+        requests: [
+          { updateSheetProperties: { properties: { sheetId: sheetIdAsal, title: baruBersih }, fields: "title" } },
+        ],
+      },
+    })
+  );
+  const { gantiKunciTahun } = await import("./pengaturan-tahun");
+  await gantiKunciTahun(lama, baruBersih);
+  await catatLog(oleh, "ganti-nama-tahun", "data", baruBersih, "", `Sheet ${lama} → ${baruBersih}`);
 }
 
 /** Baris header dan baris data pertama di setiap sheet tahun. */

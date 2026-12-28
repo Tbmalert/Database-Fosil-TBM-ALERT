@@ -1,6 +1,6 @@
 import { sesiApi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
-import { daftarTahun, bacaBanyakTahun, SheetError } from "@/lib/sheets";
+import { daftarTahunTampil, bacaBanyakTahun, SheetError } from "@/lib/sheets";
 
 /** GET /api/cek-nama?q= → nama yang sama (tanpa beda huruf) di semua tahun. Admin ke atas. */
 export async function GET(req: Request) {
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   if (q.length < 3 && !nomor) return Response.json({ hasil: [], nomorAlert: [] });
 
   try {
-    const tahun = await daftarTahun();
+    const tahun = await daftarTahunTampil();
     const semua = await bacaBanyakTahun(tahun);
     const hasil: { tahun: string; ID: string; nama: string }[] = [];
     const nomorAlert: { tahun: string; ID: string; nama: string; nomor: string }[] = [];

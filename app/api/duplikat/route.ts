@@ -1,5 +1,5 @@
 import { sesiApi } from "@/lib/auth";
-import { daftarTahun, bacaBanyakTahun, SheetError } from "@/lib/sheets";
+import { daftarTahunTampil, bacaBanyakTahun, SheetError } from "@/lib/sheets";
 
 export type Duplikat = { jenis: "nama" | "nomor"; nilai: string; lokasi: string[] };
 
@@ -8,7 +8,7 @@ export async function GET() {
   const s = await sesiApi();
   if (s instanceof Response) return s;
   try {
-    const tahun = await daftarTahun();
+    const tahun = await daftarTahunTampil();
     const semua = await bacaBanyakTahun(tahun);
     const perNama = new Map<string, string[]>();
     const perNomor = new Map<string, string[]>();

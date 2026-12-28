@@ -1,4 +1,5 @@
 import { daftarTahun, bacaBanyakTahun, daftarLog, daftarTerhapus, SheetError } from "./sheets";
+import { daftarTahunTersembunyi } from "./pengaturan-tahun";
 
 /**
  * lib/kesehatan.ts - data kesehatan untuk dashboard:
@@ -41,14 +42,15 @@ export async function kesehatanDashboard(): Promise<Kesehatan> {
     logTerbaru: [],
   };
   try {
-    const tahun = await daftarTahun();
+    const [tahun, tersembunyi] = await Promise.all([daftarTahun(), daftarTahunTersembunyi()]);
+    const tampil = tahun.filter((t) => !tersembunyi.has(t));
     out.sheets = "terhubung";
-    out.jumlahTahun = tahun.length;
+    out.jumlahTahun = tampil.length;
     // Deteksi duplikat nama & nomor alert.
-    const semua = await bacaBanyakTahun(tahun);
+    const semua = await bacaBanyakTahun(tampil);
     const perNama = new Map<string, string[]>();
     const perNomor = new Map<string, string[]>();
-    for (const t of tahun) {
+    for (const t of tampil) {
       for (const a of semua.get(t) ?? []) {
         const nama = a["Nama Lengkap"].trim().toLowerCase();
         const nomor = a["Nomor ALERT"].trim();
