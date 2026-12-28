@@ -12,9 +12,6 @@ export default async function Akun() {
   return (
     <div>
       <h1 className="text-xl font-semibold">Kelola akun</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Ubah peran, reset password, atau nonaktifkan akun. Perubahan langsung mencabut sesi pengguna.
-      </p>
       <div className="mt-4">
         <AkunPanel awal={list} />
       </div>
