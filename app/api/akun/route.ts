@@ -80,6 +80,23 @@ export async function PATCH(req: Request) {
       await auth.revokeRefreshTokens(uid);
       return Response.json({ ok: true, pesan: "Peran diubah. Pengguna harus login ulang." });
     }
+    if (body?.nama !== undefined || body?.nomorAlert !== undefined) {
+      const patch: { displayName?: string } = {};
+      if (typeof body.nama === "string" && body.nama.trim()) patch.displayName = body.nama.trim();
+      if (body.nomorAlert !== undefined) {
+        const nomor = typeof body.nomorAlert === "string" ? body.nomorAlert.trim() : "";
+        if (nomor && !nomorAlertKeUsername(nomor)) {
+          return Response.json({ pesan: "Format nomor alert tidak valid" }, { status: 400 });
+        }
+        const lama = (await auth.getUser(uid)).customClaims ?? {};
+        const claims = { ...lama };
+        if (nomor) claims.nomorAlert = nomor; else delete claims.nomorAlert;
+        await auth.setCustomUserClaims(uid, claims);
+      }
+      if (Object.keys(patch).length) await auth.updateUser(uid, patch);
+      await auth.revokeRefreshTokens(uid);
+      return Response.json({ ok: true, pesan: "Akun diperbarui. Pengguna harus login ulang." });
+    }
     if (body?.jabatan !== undefined) {
       const j = jabatanSchema.safeParse(body.jabatan);
       if (!j.success) return Response.json({ pesan: "Jabatan tidak valid" }, { status: 400 });
@@ -105,5 +122,23 @@ export async function PATCH(req: Request) {
     return Response.json({ pesan: "Tidak ada perubahan" }, { status: 400 });
   } catch {
     return Response.json({ pesan: "Gagal menyimpan perubahan." }, { status: 400 });
+  }
+}
+
+/** DELETE /api/akun?uid=… → hapus akun permanen (super admin saja). */
+export async function DELETE(req: Request) {
+  const s = await sesiApi();
+  if (s instanceof Response) return s;
+  if (!bolehKelolaAkun(s.peran)) return Response.json({ pesan: "Hanya super admin." }, { status: 403 });
+
+  const uid = new URL(req.url).searchParams.get("uid") ?? "";
+  if (!uid) return Response.json({ pesan: "uid wajib" }, { status: 400 });
+  if (uid === s.uid) return Response.json({ pesan: "Tidak bisa menghapus akun sendiri." }, { status: 400 });
+
+  try {
+    await adminAuth().deleteUser(uid);
+    return Response.json({ ok: true, pesan: "Akun dihapus permanen." });
+  } catch {
+    return Response.json({ pesan: "Gagal menghapus akun." }, { status: 400 });
   }
 }

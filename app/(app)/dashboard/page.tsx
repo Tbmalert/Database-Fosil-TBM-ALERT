@@ -1,6 +1,6 @@
-import { useState } from "react";
 import Link from "next/link";
 import { wajibSesi } from "@/lib/auth";
+import { bolehTulis } from "@/lib/roles";
 import { dataDashboard } from "@/lib/data";
 import { kesehatanDashboard } from "@/lib/kesehatan";
 import { namaTampil } from "@/lib/roles";
@@ -46,6 +46,7 @@ export default async function Dashboard() {
     hour12: false,
   }).format(new Date(mulai));
   const memoriMb = process.memoryUsage ? Math.round(process.memoryUsage().rss / 1024 / 1024) : 0;
+  const admin = bolehTulis(sesi.peran);
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -131,96 +132,102 @@ export default async function Dashboard() {
         </section>
       </div>
 
-      {/* Kesehatan + runtime */}
-      <div className="mt-4 grid gap-4 lg:grid-cols-5">
-        <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
-          <h2 className="font-headline text-base font-semibold">Kesehatan database</h2>
-          <div className="mt-3 grid gap-2 sm:grid-cols-2">
-            <KartuStatus label="Google Sheets" nilai={kesehatan.sheets} baik={kesehatan.sheets === "terhubung"} />
-            <KartuStatus label="Sheet tahun" nilai={`${kesehatan.jumlahTahun} sheet`} baik={kesehatan.jumlahTahun > 0} />
-            <KartuStatus label="Total baris" nilai={`${total}`} baik />
-            <KartuStatus label="Sheet rusak" nilai={`${kesehatan.sheetRusak}`} baik={kesehatan.sheetRusak === 0} />
-            <KartuStatus label="Data terhapus" nilai={`${kesehatan.terhapus}`} baik />
-            <KartuStatus label="Log tercatat" nilai={`${kesehatan.log}`} baik />
+      {/* Kesehatan + runtime — hanya admin */}
+      {admin && (
+        <div className="mt-4 grid gap-4 lg:grid-cols-5">
+          <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-3">
+            <h2 className="font-headline text-base font-semibold">Kesehatan database</h2>
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <KartuStatus label="Google Sheets" nilai={kesehatan.sheets} baik={kesehatan.sheets === "terhubung"} />
+              <KartuStatus label="Sheet tahun" nilai={`${kesehatan.jumlahTahun} sheet`} baik={kesehatan.jumlahTahun > 0} />
+              <KartuStatus label="Total baris" nilai={`${total}`} baik />
+              <KartuStatus label="Sheet rusak" nilai={`${kesehatan.sheetRusak}`} baik={kesehatan.sheetRusak === 0} />
+              <KartuStatus label="Data terhapus" nilai={`${kesehatan.terhapus}`} baik />
+              <KartuStatus label="Log tercatat" nilai={`${kesehatan.log}`} baik />
+            </div>
+            {kesehatan.pesan && (
+              <p className="mt-3 text-xs text-destructive">{kesehatan.pesan}</p>
+            )}
+          </section>
+
+          <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
+            <h2 className="font-headline text-base font-semibold">Runtime</h2>
+            <div className="mt-3 grid gap-2">
+              <KartuStatus label="Status server" nilai="berjalan" baik />
+              <KartuStatus label="Mulai" nilai={`${jamMulai} WIB`} baik />
+              <KartuStatus label="Uptime" nilai={kesehatan.uptime} baik />
+              <KartuStatus label="Memori" nilai={`${memoriMb} MB`} baik={memoriMb < 1024} />
+              <KartuStatus label="Node.js" nilai={kesehatan.node} baik />
+              <KartuStatus label="Next.js" nilai={versiNext()} baik />
+            </div>
+          </section>
+        </div>
+      )}
+
+      {/* Log terakhir — hanya admin */}
+      {admin && (
+        <section className="mt-4 rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center justify-between">
+            <h2 className="font-headline text-base font-semibold">Aktivitas terakhir</h2>
+            <Link href="/log" className="tautan text-xs">
+              Lihat semua
+            </Link>
           </div>
-          {kesehatan.pesan && (
-            <p className="mt-3 text-xs text-destructive">{kesehatan.pesan}</p>
+          {kesehatan.logTerbaru.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {kesehatan.logTerbaru.map((l, i) => (
+                <li key={`${l.waktu}-${i}`} className="flex items-baseline justify-between gap-3 text-sm">
+                  <span className="min-w-0 truncate">
+                    <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
+                      {l.aksi}
+                    </span>{" "}
+                    {l.keterangan || l.oleh}
+                  </span>
+                  <span className="angka shrink-0 text-xs text-muted-foreground">{l.waktu}</span>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
+      )}
 
-        <section className="rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] lg:col-span-2">
-          <h2 className="font-headline text-base font-semibold">Runtime</h2>
-          <div className="mt-3 grid gap-2">
-            <KartuStatus label="Status server" nilai="berjalan" baik />
-            <KartuStatus label="Mulai" nilai={`${jamMulai} WIB`} baik />
-            <KartuStatus label="Uptime" nilai={kesehatan.uptime} baik />
-            <KartuStatus label="Memori" nilai={`${memoriMb} MB`} baik={memoriMb < 1024} />
-            <KartuStatus label="Node.js" nilai={kesehatan.node} baik />
-            <KartuStatus label="Next.js" nilai={versiNext()} baik />
+      {/* Duplikat data — hanya admin */}
+      {admin && (
+        <section className="mt-4 rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+          <div className="flex items-center justify-between">
+            <h2 className="font-headline text-base font-semibold">Deteksi duplikat</h2>
+            <span className="angka text-xs text-muted-foreground">
+              {kesehatan.duplikat.length} temuan
+            </span>
           </div>
-        </section>
-      </div>
-
-      {/* Log terbaru */}
-      <section className="mt-4 rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <div className="flex items-center justify-between">
-          <h2 className="font-headline text-base font-semibold">Aktivitas terakhir</h2>
-          <Link href="/log" className="tautan text-xs">
-            Lihat semua
-          </Link>
-        </div>
-        {kesehatan.logTerbaru.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">Belum ada aktivitas tercatat.</p>
-        ) : (
-          <ul className="mt-2 space-y-1.5">
-            {kesehatan.logTerbaru.map((l, i) => (
-              <li key={`${l.waktu}-${i}`} className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="min-w-0 truncate">
-                  <span className="rounded bg-muted px-1.5 py-0.5 text-xs text-muted-foreground">
-                    {l.aksi}
+          {kesehatan.duplikat.length === 0 ? (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Tidak ada nama atau nomor alert yang dobel.
+            </p>
+          ) : (
+            <ul className="mt-2 space-y-1.5">
+              {kesehatan.duplikat.slice(0, 8).map((d) => (
+                <li key={`${d.jenis}-${d.nilai}`} className="text-sm">
+                  <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-semibold text-destructive">
+                    {d.jenis}
                   </span>{" "}
-                  {l.keterangan || l.oleh}
-                </span>
-                <span className="angka shrink-0 text-xs text-muted-foreground">{l.waktu}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      {/* Duplikat data */}
-      <section className="mt-4 rounded-lg border border-border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-        <div className="flex items-center justify-between">
-          <h2 className="font-headline text-base font-semibold">Deteksi duplikat</h2>
-          <span className="angka text-xs text-muted-foreground">
-            {kesehatan.duplikat.length} temuan
-          </span>
-        </div>
-        {kesehatan.duplikat.length === 0 ? (
-          <p className="mt-2 text-sm text-muted-foreground">
-            Tidak ada nama atau nomor alert yang dobel.
-          </p>
-        ) : (
-          <ul className="mt-2 space-y-1.5">
-            {kesehatan.duplikat.slice(0, 8).map((d) => (
-              <li key={`${d.jenis}-${d.nilai}`} className="text-sm">
-                <span className="rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-semibold text-destructive">
-                  {d.jenis}
-                </span>{" "}
-                <span className="font-semibold">{d.nilai}</span>{" "}
-                <span className="angka text-xs text-muted-foreground">
-                  · {d.lokasi.join(", ")}
-                </span>
-              </li>
-            ))}
-            {kesehatan.duplikat.length > 8 && (
-              <li className="text-xs text-muted-foreground">
-                +{kesehatan.duplikat.length - 8} lainnya
-              </li>
-            )}
-          </ul>
-        )}
-      </section>
+                  <span className="font-semibold">{d.nilai}</span>{" "}
+                  <span className="angka text-xs text-muted-foreground">
+                    · {d.lokasi.join(", ")}
+                  </span>
+                </li>
+              ))}
+              {kesehatan.duplikat.length > 8 && (
+                <li className="text-xs text-muted-foreground">
+                  +{kesehatan.duplikat.length - 8} lainnya
+                </li>
+              )}
+            </ul>
+          )}
+        </section>
+      )}
     </div>
   );
 }

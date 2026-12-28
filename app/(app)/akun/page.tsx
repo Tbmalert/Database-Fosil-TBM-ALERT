@@ -13,7 +13,7 @@ export default async function Akun() {
     <div>
       <h1 className="text-xl font-semibold">Kelola akun</h1>
       <div className="mt-4">
-        <AkunPanel awal={list} />
+        <AkunPanel awal={list} peran={sesi.peran} />
       </div>
     </div>
   );
