@@ -87,7 +87,7 @@ export function FormLogin() {
               mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"
             )}
           >
-            {m === "alert" ? "Anggota ALERT" : "Pengurus"}
+            {m === "alert" ? "ALERT" : "Pengurus"}
           </button>
         ))}
       </div>
@@ -118,7 +118,7 @@ export function FormLogin() {
         </>
       ) : (
         <div className="space-y-1.5">
-          <Label htmlFor="login">Username atau nomor HP</Label>
+          <Label htmlFor="login">Username</Label>
           <Input
             id="login"
             autoComplete="username"
@@ -158,7 +158,14 @@ export function FormLogin() {
         </p>
       )}
       <Button type="submit" className="w-full" disabled={loading}>
-        {loading ? "Memproses…" : "Masuk"}
+        {loading ? (
+          <span className="flex items-center justify-center gap-2">
+            <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden />
+            Memverifikasi…
+          </span>
+        ) : (
+          "Masuk"
+        )}
       </Button>
     </form>
   );
