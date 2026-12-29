@@ -112,16 +112,19 @@ export default async function Dashboard() {
             <div className="mt-4">
               <div className="flex flex-col items-center gap-4 sm:flex-row sm:gap-6">
                 <Donut data={ringkasan} kesehatan={kesehatan} />
-                <ul className="grid w-full flex-1 grid-cols-2 gap-x-3 gap-y-1.5 text-sm sm:grid-cols-3">
+                <ul className="grid w-full flex-1 grid-cols-2 gap-3 sm:grid-cols-3">
                   {ringkasan.map((x, i) => (
                     <li key={x.tahun}>
                       <Link
                         href={`/data/${x.tahun}`}
-                        className="flex items-center gap-2 rounded px-1 py-0.5 hover:bg-secondary"
+                        className="group flex flex-col gap-1.5 rounded-lg border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] transition-colors hover:border-primary/40 hover:bg-secondary/60"
                       >
-                        <Titik warna={warnaTahun(i)} />
-                        <span className="angka text-xs text-muted-foreground sm:text-sm">{x.tahun}</span>
-                        <span className="angka ml-auto text-xs font-semibold sm:text-sm">{x.jumlah}</span>
+                        <span className="flex items-center gap-2">
+                          <Titik warna={warnaTahun(i)} />
+                          <span className="angka text-xs text-muted-foreground sm:text-sm">{x.tahun}</span>
+                        </span>
+                        <span className="angka text-xl font-bold tracking-tight text-foreground">{x.jumlah}</span>
+                        <span className="text-[11px] text-muted-foreground group-hover:text-primary">anggota</span>
                       </Link>
                     </li>
                   ))}
