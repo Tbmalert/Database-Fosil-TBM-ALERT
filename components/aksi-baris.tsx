@@ -9,6 +9,7 @@ import { tautanWa, tautanIg, tautanLine } from "@/lib/tautan-kontak";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/components/toast";
 import type { Anggota } from "@/lib/schema";
+import { MoreHorizontal, Pencil, Share2, Copy, MessageCircle, Instagram, Square } from "lucide-react";
 
 /**
  * Aksi satu baris: WhatsApp, edit, hapus, share, copy.
@@ -77,38 +78,41 @@ export function AksiBaris({
       <Button
         variant="ghost"
         size="sm"
-        className="h-8 px-2 text-xs"
+        className="h-8 w-8 px-0 text-muted-foreground hover:text-foreground"
         onClick={() => setTerbuka((v) => !v)}
         aria-label={`Aksi ${a["Nama Lengkap"]}`}
       >
-        ⋮
+        <MoreHorizontal className="h-4 w-4" />
       </Button>
       {terbuka && (
-        <div className="absolute right-0 top-full z-10 mt-1 w-44 rounded-md border border-border bg-card py-1 shadow-[0_4px_12px_rgba(0,0,0,0.10)]">
+        <div className="absolute right-0 top-full z-10 mt-1 w-52 overflow-hidden rounded-md border border-border bg-card py-1 shadow-[0_4px_12px_rgba(0,0,0,0.10)]">
           <Link
             href={`/data/${tahun}/${a.ID}/edit`}
-            className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-secondary"
           >
+            <Pencil className="h-4 w-4 text-muted-foreground" />
             Edit
           </Link>
           <button
             type="button"
-            className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-secondary"
             onClick={() => {
               setTerbuka(false);
               setShareBuka(true);
             }}
           >
+            <Share2 className="h-4 w-4 text-muted-foreground" />
             Share
           </button>
           <button
             type="button"
-            className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+            className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-secondary"
             onClick={() => {
               salin(teksFosil(a, urlAbsol()));
               setTerbuka(false);
             }}
           >
+            <Copy className="h-4 w-4 text-muted-foreground" />
             Copy
           </button>
           {wa && (
@@ -116,9 +120,10 @@ export function AksiBaris({
               href={wa}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-secondary"
               onClick={() => setTerbuka(false)}
             >
+              <MessageCircle className="h-4 w-4 text-muted-foreground" />
               WhatsApp
             </a>
           )}
@@ -127,9 +132,10 @@ export function AksiBaris({
               href={ig}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-secondary"
               onClick={() => setTerbuka(false)}
             >
+              <Instagram className="h-4 w-4 text-muted-foreground" />
               Instagram
             </a>
           )}
@@ -138,9 +144,10 @@ export function AksiBaris({
               href={line}
               target="_blank"
               rel="noopener noreferrer"
-              className="block w-full px-3 py-2 text-left text-sm hover:bg-secondary"
+              className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-secondary"
               onClick={() => setTerbuka(false)}
             >
+              <Square className="h-4 w-4 text-muted-foreground" />
               LINE
             </a>
           )}
