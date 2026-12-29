@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Database Fosil TBM ALERT",
     description: "Pusat data dan arsip anggota TBM ALERT FKIK UMY",
-    siteName: "Fosil ALERT",
+    siteName: "DATABASE FOSIL TBM ALERT",
     images: [{ url: "/og.png", width: 1200, height: 630, alt: "Database Fosil TBM ALERT" }],
     locale: "id_ID",
     type: "website",
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
   },
   appleWebApp: {
     capable: true,
-    title: "Fosil ALERT",
+    title: "DATABASE FOSIL TBM ALERT",
     statusBarStyle: "black-translucent",
   },
 };

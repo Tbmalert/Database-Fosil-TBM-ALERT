@@ -3,7 +3,7 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Database Fosil TBM ALERT",
-    short_name: "Fosil ALERT",
+    short_name: "DATABASE FOSIL TBM ALERT",
     description: "Database anggota TBM ALERT",
     start_url: "/dashboard",
     display: "standalone",

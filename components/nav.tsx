@@ -47,7 +47,7 @@ export function Header({ peran, email, nama, jabatan }: { peran: Peran; email: s
         <Link href="/dashboard" className="flex items-center gap-2.5">
           <LogoTbm size={32} priority />
           <span className="font-headline hidden text-sm font-bold tracking-tight sm:block">
-            Fosil ALERT
+            DATABASE FOSIL TBM ALERT
           </span>
         </Link>
         <div className="flex items-center gap-3 md:hidden">
