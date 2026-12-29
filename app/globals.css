@@ -81,6 +81,12 @@
   }
 }
 
+/* Portal cetak detail tersembunyi di layar; hanya tampil saat print
+   (diaktifkan body.print-detail). */
+#cetak-detail-portal {
+  display: none;
+}
+
 @media print {
   body {
     background: #fff;
@@ -111,7 +117,6 @@
   #cetak-detail-portal {
     display: none;
   }
-
   /* Mode cetak daftar: kop + watermark tampil di atas tabel. */
   body.print-daftar #cetak-daftar-kop {
     display: block !important;
