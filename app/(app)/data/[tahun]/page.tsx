@@ -7,6 +7,7 @@ import { daftarTahunTersembunyi } from "@/lib/pengaturan-tahun";
 import { URUTAN, type Urutan } from "@/lib/urutan";
 import { tahunSchema, type Anggota } from "@/lib/schema";
 import { TabelLive } from "@/components/tabel-live";
+import { PemilihTahun } from "@/components/pemilih-tahun";
 
 export default async function DaftarData({
   params,
@@ -69,21 +70,8 @@ export default async function DaftarData({
       </div>
 
       {/* Pemilih tahun */}
-      <div className="mt-3 flex gap-1 overflow-x-auto pb-1 print:hidden">
-        {tahunList.map((t) => (
-          <Link
-            key={t}
-            href={`/data/${t}`}
-            className={
-              "angka flex min-h-9 shrink-0 items-center rounded-full border px-3 text-sm " +
-              (t === tahun
-                ? "border-primary bg-primary font-semibold text-white"
-                : "border-border bg-card text-foreground hover:bg-secondary")
-            }
-          >
-            {t}
-          </Link>
-        ))}
+      <div className="mt-3 print:hidden">
+        <PemilihTahun tahunList={tahunList} tahun={tahun} />
       </div>
 
       <TabelLive

@@ -30,7 +30,7 @@ export function TombolPengaturanTahun({
   if (mode === "tombol") {
     return (
       <>
-        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => setBuka(true)}>
+        <Button variant="outline" size="sm" className="h-9 w-full gap-1.5" onClick={() => setBuka(true)}>
           <Settings className="h-4 w-4" />
           {label}
         </Button>

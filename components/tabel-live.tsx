@@ -263,41 +263,43 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
 
       {/* Baris 2: filter + aksi */}
       <div className="mt-2 flex flex-wrap items-center gap-2 print:hidden">
-        <select
-          value={urut}
-          onChange={(e) => setUrut(e.target.value as Urutan)}
-          className="h-9 rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground"
-          aria-label="Urutkan"
-        >
-          {URUTAN.map((u) => (
-            <option key={u} value={u}>
-              {u === "nama" ? "Nama A-Z" : u === "nama-turun" ? "Nama Z-A" : "ID"}
-            </option>
-          ))}
-        </select>
-        <select
-          value={jk}
-          onChange={(e) => setJk(e.target.value)}
-          className="h-9 rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground"
-          aria-label="Filter jenis kelamin"
-        >
-          <option value="">Semua gender</option>
-          <option value="Laki Laki">Laki Laki</option>
-          <option value="Perempuan">Perempuan</option>
-        </select>
-        <select
-          value={divisi}
-          onChange={(e) => setDivisi(e.target.value)}
-          className="h-9 max-w-[10rem] rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground"
-          aria-label="Filter divisi"
-        >
-          <option value="">Semua divisi</option>
-          {daftarDivisi.map((d) => (
-            <option key={d} value={d}>
-              {d}
-            </option>
-          ))}
-        </select>
+        <div className="grid flex-1 grid-cols-3 gap-2">
+          <select
+            value={urut}
+            onChange={(e) => setUrut(e.target.value as Urutan)}
+            className="h-9 min-w-0 rounded-md border border-input bg-card px-2 text-sm text-muted-foreground"
+            aria-label="Urutkan"
+          >
+            {URUTAN.map((u) => (
+              <option key={u} value={u}>
+                {u === "nama" ? "Urutkan" : u === "nama-turun" ? "Nama Z-A" : "ID"}
+              </option>
+            ))}
+          </select>
+          <select
+            value={jk}
+            onChange={(e) => setJk(e.target.value)}
+            className="h-9 min-w-0 rounded-md border border-input bg-card px-2 text-sm text-muted-foreground"
+            aria-label="Filter jenis kelamin"
+          >
+            <option value="">L/P</option>
+            <option value="Laki Laki">Laki Laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+          <select
+            value={divisi}
+            onChange={(e) => setDivisi(e.target.value)}
+            className="h-9 min-w-0 rounded-md border border-input bg-card px-2 text-sm text-muted-foreground"
+            aria-label="Filter divisi"
+          >
+            <option value="">Divisi</option>
+            {daftarDivisi.map((d) => (
+              <option key={d} value={d}>
+                {d}
+              </option>
+            ))}
+          </select>
+        </div>
         {(jk || divisi) && (
           <Button
             variant="ghost"
@@ -312,31 +314,36 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
             Reset
           </Button>
         )}
-        <span className="ml-auto" />
-        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={cetakDaftar}>
+      </div>
+
+      {/* Baris 3: tombol aksi */}
+      <div className="mt-2 flex flex-wrap gap-2 print:hidden">
+        <Button variant="outline" size="sm" className="h-9 flex-1 gap-1.5" onClick={cetakDaftar}>
           <Printer className="h-4 w-4" />
           Cetak
         </Button>
+        <a href={`/api/kartu?tahun=${tahun}`} target="_blank" rel="noopener noreferrer" className="flex-1">
+          <Button variant="outline" size="sm" className="h-9 w-full gap-1.5">
+            <IdCard className="h-4 w-4" />
+            QR
+          </Button>
+        </a>
         {bolehTulis && (
-          <a href={`/api/ekspor?${qsEkspor.toString()}`}>
-            <Button variant="outline" size="sm" className="h-9 gap-1.5">
+          <a href={`/api/ekspor?${qsEkspor.toString()}`} className="flex-1">
+            <Button variant="outline" size="sm" className="h-9 w-full gap-1.5">
               <Download className="h-4 w-4" />
               Ekspor
             </Button>
           </a>
         )}
-        <a href={`/api/kartu?tahun=${tahun}`} target="_blank" rel="noopener noreferrer">
-          <Button variant="outline" size="sm" className="h-9 gap-1.5">
-            <IdCard className="h-4 w-4" />
-            Kartu
-          </Button>
-        </a>
-        <TombolPengaturanTahun
-          tahun={tahun}
-          tersembunyi={tersembunyi}
-          bolehTulis={bolehTulis}
-          mode="tombol"
-        />
+        <div className="flex-1">
+          <TombolPengaturanTahun
+            tahun={tahun}
+            tersembunyi={tersembunyi}
+            bolehTulis={bolehTulis}
+            mode="tombol"
+          />
+        </div>
       </div>
 
       {/* Aksi massal */}
