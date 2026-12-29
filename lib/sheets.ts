@@ -1,5 +1,6 @@
 import { client, spreadsheetId, retry, SheetError } from "./sheets-core";
 import { KOLOM, anggotaKeBaris, barisKeAnggota, buatId, idSchema, tahunSchema, type Anggota } from "./schema";
+import { ambilCache, simpanCache, bersihkanCache } from "./cache";
 
 /**
  * lib/sheets.ts - satu-satunya jalur ke Google Sheets.
@@ -22,9 +23,13 @@ export async function daftarTahun(): Promise<string[]> {
 
 /** Daftar tahun yang tidak disembunyikan (untuk halaman publik). */
 export async function daftarTahunTampil(): Promise<string[]> {
+  const pas = ambilCache<string[]>("tahunTampil");
+  if (pas) return pas;
   const { daftarTahunTersembunyi } = await import("./pengaturan-tahun");
   const [semua, tersembunyi] = await Promise.all([daftarTahun(), daftarTahunTersembunyi()]);
-  return semua.filter((t) => !tersembunyi.has(t));
+  const tampil = semua.filter((t) => !tersembunyi.has(t));
+  simpanCache("tahunTampil", tampil);
+  return tampil;
 }
 
 /** Ganti nama sheet tahun. Tolak bila tujuan sudah ada atau asal tidak ditemukan. */
@@ -58,6 +63,7 @@ export async function gantiNamaTahun(lama: string, baru: string, oleh: string): 
   const { gantiKunciTahun } = await import("./pengaturan-tahun");
   await gantiKunciTahun(lama, baruBersih);
   await catatLog(oleh, "ganti-nama-tahun", "data", baruBersih, "", `Sheet ${lama} → ${baruBersih}`);
+  bersihkanCache();
 }
 
 /** Baris header dan baris data pertama di setiap sheet tahun. */
@@ -149,6 +155,9 @@ async function lengkapiId(tahun: string, barisList: unknown[][]): Promise<Anggot
 
 /** Baca banyak tahun sekaligus dengan batchGet. (Tidak menulis ID otomatis.) */
 export async function bacaBanyakTahun(tahunList: string[]): Promise<Map<string, Anggota[]>> {
+  const kunci = `banyak:${tahunList.join(",")}`;
+  const pas = ambilCache<Map<string, Anggota[]>>(kunci);
+  if (pas) return pas;
   const out = new Map<string, Anggota[]>();
   if (tahunList.length === 0) return out;
   const ranges = tahunList.map((t) => `${t}!A${DATA_START_ROW}:P`);
@@ -163,6 +172,7 @@ export async function bacaBanyakTahun(tahunList: string[]): Promise<Map<string, 
     }
     out.set(tahunList[idx], list);
   });
+  simpanCache(kunci, out);
   return out;
 }
 
@@ -209,6 +219,7 @@ export async function tambahAnggota(
       requestBody: { values: [anggotaKeBaris(anggota)] },
     })
   );
+  bersihkanCache();
   void jumlah;
   return anggota;
 }
@@ -239,6 +250,7 @@ export async function editAnggota(
       requestBody: { values: [anggotaKeBaris(anggota)] },
     })
   );
+  bersihkanCache();
   return anggota;
 }
 
@@ -389,6 +401,7 @@ export async function hapusAnggota(tahun: string, id: string, oleh: string): Pro
   );
   await hapusBaris(tahun, ditemukan.nomorBaris);
   await catatLog(oleh, "hapus", "data", tahun, id, ditemukan.anggota["Nama Lengkap"]);
+  bersihkanCache();
 }
 
 export type BarisTerhapus = {
