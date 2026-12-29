@@ -507,7 +507,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
                       className={cn(
                         "truncate px-2 py-2 sm:px-3",
                         k === "Nama Lengkap"
-                          ? "sticky left-0 z-10 max-w-[11rem] bg-card hover:bg-secondary/60 sm:max-w-[14rem]"
+                          ? "sticky left-0 z-10 max-w-[8rem] bg-card hover:bg-secondary/60 sm:max-w-[14rem]"
                           : k === "Divisi/Jabatan Terakhir"
                             ? "max-w-[8rem]"
                             : "max-w-[9rem]",
