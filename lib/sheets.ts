@@ -95,6 +95,29 @@ export async function bacaTahun(tahun: string): Promise<Anggota[]> {
 }
 
 /**
+ * Baca kop atas sheet (baris 1 sampai HEADER_ROW-1) dan ambil teks
+ * setelah label "Koor Fosil" (mis. "Mas Fajar (Fajar Rivaldi)").
+ * Kosong bila tidak ada.
+ */
+export async function bacaKorsil(tahun: string): Promise<string> {
+  const p = tahunSchema.safeParse(tahun);
+  if (!p.success) return "";
+  const res = await retry(() =>
+    client().spreadsheets.values.get({
+      spreadsheetId: spreadsheetId(),
+      range: `${tahun}!A1:E${HEADER_ROW - 1}`,
+    })
+  );
+  for (const baris of res.data.values || []) {
+    for (const sel of baris) {
+      const m = String(sel).match(/koor\s*fosil\s*:?\s*(.+)/i);
+      if (m) return m[1].trim();
+    }
+  }
+  return "";
+}
+
+/**
  * Ubah baris mentah menjadi Anggota. Baris tanpa ID diberi ID lalu
  * ditulis balik ke sheet (sekali), supaya tautan detail tidak berubah-ubah.
  */

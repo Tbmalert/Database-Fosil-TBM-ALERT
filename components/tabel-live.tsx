@@ -87,13 +87,15 @@ type Props = {
   bolehTulis: boolean;
   /** Tahun disembunyikan dari daftar (untuk dialog pengaturan). */
   tersembunyi?: boolean;
+  /** Nama koordinator fosil dari kop atas sheet (bukan baris data). */
+  korsil?: string;
 };
 
 /**
  * Tabel satu tahun dengan pencarian live (cache awal dari server,
  * query berikutnya ambil /api/data/<tahun> tanpa reload halaman).
  */
-export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembunyi = false }: Props) {
+export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembunyi = false, korsil = "" }: Props) {
   const toast = useToast();
   const inputCari = useRef<HTMLInputElement>(null);
 
@@ -373,7 +375,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
           </button>
         </div>
       )}
-      {pengurusInti(awal).length > 0 && (
+      {(pengurusInti(awal).length > 0 || korsil) && (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4 print:hidden">
           {pengurusInti(awal).map((g) => (
             <div key={g.label} className="rounded-lg border border-border bg-card p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
@@ -392,6 +394,16 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
               </ul>
             </div>
           ))}
+          {korsil && (
+            <div className="rounded-lg border border-border bg-card p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Koordinator Fosil</p>
+              <ul className="mt-1.5 space-y-1">
+                <li>
+                  <span className="block truncate rounded px-1 py-0.5 text-sm font-medium">{korsil}</span>
+                </li>
+              </ul>
+            </div>
+          )}
         </div>
       )}
       {tampil.length === 0 ? (

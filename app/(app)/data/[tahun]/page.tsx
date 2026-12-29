@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { wajibSesi } from "@/lib/auth";
 import { bolehTulis } from "@/lib/roles";
-import { bacaTahun, daftarTahunTampil, SheetError } from "@/lib/sheets";
+import { bacaTahun, bacaKorsil, daftarTahunTampil, SheetError } from "@/lib/sheets";
 import { daftarTahunTersembunyi } from "@/lib/pengaturan-tahun";
 import { URUTAN, type Urutan } from "@/lib/urutan";
 import { tahunSchema, type Anggota } from "@/lib/schema";
@@ -29,8 +29,10 @@ export default async function DaftarData({
   const tersembunyi = (await daftarTahunTersembunyi()).has(tahun);
 
   let list: Anggota[];
+  let korsil = "";
   try {
     list = await bacaTahun(tahun);
+    korsil = await bacaKorsil(tahun);
   } catch (e) {
     const pesan = e instanceof SheetError ? e.message : "Data gagal dimuat";
     return (
@@ -91,6 +93,7 @@ export default async function DaftarData({
         urutAwal={urut}
         bolehTulis={bolehTulis(sesi.peran)}
         tersembunyi={tersembunyi}
+        korsil={korsil}
       />
     </div>
   );
