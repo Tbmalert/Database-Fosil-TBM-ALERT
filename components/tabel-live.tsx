@@ -69,7 +69,7 @@ const INTI: { label: string; cocok: (d: string) => boolean }[] = [
   { label: "Bos", cocok: (d) => /^bos\b/i.test(d) },
   { label: "Wabos 1", cocok: (d) => /wabos\s*1|wakil bos 1/i.test(d) },
   { label: "Wabos 2", cocok: (d) => /wabos\s*2/i.test(d) },
-  { label: "Koordinator Fosil", cocok: (d) => /koor?\s*fosil|korsil/i.test(d) },
+  { label: "Koordinator Fosil", cocok: (d) => /koor\w*\s*fosil|korsil/i.test(d) },
 ];
 
 function pengurusInti(list: Anggota[]) {
