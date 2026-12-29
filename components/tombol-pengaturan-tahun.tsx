@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { DialogPengaturanTahun } from "@/components/dialog-pengaturan-tahun";
+import { Settings } from "lucide-react";
 
 /**
  * Tombol yang membuka dialog pengaturan tahun.
@@ -29,7 +30,8 @@ export function TombolPengaturanTahun({
   if (mode === "tombol") {
     return (
       <>
-        <Button variant="outline" size="sm" onClick={() => setBuka(true)}>
+        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={() => setBuka(true)}>
+          <Settings className="h-4 w-4" />
           {label}
         </Button>
         <DialogPengaturanTahun

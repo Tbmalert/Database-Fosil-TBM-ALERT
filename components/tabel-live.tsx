@@ -11,6 +11,7 @@ import { TombolPengaturanTahun } from "@/components/tombol-pengaturan-tahun";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast";
 import type { Anggota, Kolom } from "@/lib/schema";
+import { Printer, Download, Plus, IdCard, Settings, RotateCcw, Users } from "lucide-react";
 
 /** Kop + watermark untuk cetak daftar (muncul saat print via CSS). */
 function KopDaftar({ tahun, jumlah }: { tahun: string; jumlah: number }) {
@@ -234,9 +235,9 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
   return (
     <div>
       <KopDaftar tahun={tahun} jumlah={list.length} />
-      {/* Cari + urut */}
-      <div className="mt-4 flex flex-wrap gap-2 print:hidden">
-        <div className="relative flex-1 min-w-[16rem]">
+      {/* Baris 1: cari + tambah */}
+      <div className="mt-4 flex flex-wrap items-center gap-2 print:hidden">
+        <div className="relative min-w-[14rem] flex-1">
           <input
             ref={inputCari}
             value={q}
@@ -250,10 +251,22 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
             </span>
           )}
         </div>
+        {bolehTulis && (
+          <Link href={`/data/${tahun}/tambah`}>
+            <Button size="sm" className="h-10 gap-1.5">
+              <Plus className="h-4 w-4" />
+              Tambah
+            </Button>
+          </Link>
+        )}
+      </div>
+
+      {/* Baris 2: filter + aksi */}
+      <div className="mt-2 flex flex-wrap items-center gap-2 print:hidden">
         <select
           value={urut}
           onChange={(e) => setUrut(e.target.value as Urutan)}
-          className="h-10 rounded-md border border-input bg-card px-3 text-sm"
+          className="h-9 rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground"
           aria-label="Urutkan"
         >
           {URUTAN.map((u) => (
@@ -265,7 +278,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
         <select
           value={jk}
           onChange={(e) => setJk(e.target.value)}
-          className="h-10 rounded-md border border-input bg-card px-2 text-sm"
+          className="h-9 rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground"
           aria-label="Filter jenis kelamin"
         >
           <option value="">Semua gender</option>
@@ -275,7 +288,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
         <select
           value={divisi}
           onChange={(e) => setDivisi(e.target.value)}
-          className="h-10 max-w-[10rem] rounded-md border border-input bg-card px-2 text-sm"
+          className="h-9 max-w-[10rem] rounded-md border border-input bg-card px-2.5 text-sm text-muted-foreground"
           aria-label="Filter divisi"
         >
           <option value="">Semua divisi</option>
@@ -289,40 +302,41 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
           <Button
             variant="ghost"
             size="sm"
+            className="h-9 gap-1.5 text-muted-foreground"
             onClick={() => {
               setJk("");
               setDivisi("");
             }}
           >
+            <RotateCcw className="h-3.5 w-3.5" />
             Reset
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={cetakDaftar}>
+        <span className="ml-auto" />
+        <Button variant="outline" size="sm" className="h-9 gap-1.5" onClick={cetakDaftar}>
+          <Printer className="h-4 w-4" />
           Cetak
         </Button>
+        {bolehTulis && (
+          <a href={`/api/ekspor?${qsEkspor.toString()}`}>
+            <Button variant="outline" size="sm" className="h-9 gap-1.5">
+              <Download className="h-4 w-4" />
+              Ekspor
+            </Button>
+          </a>
+        )}
+        <a href={`/api/kartu?tahun=${tahun}`} target="_blank" rel="noopener noreferrer">
+          <Button variant="outline" size="sm" className="h-9 gap-1.5">
+            <IdCard className="h-4 w-4" />
+            Kartu
+          </Button>
+        </a>
         <TombolPengaturanTahun
           tahun={tahun}
           tersembunyi={tersembunyi}
           bolehTulis={bolehTulis}
           mode="tombol"
         />
-        {bolehTulis && (
-          <a href={`/api/ekspor?${qsEkspor.toString()}`}>
-            <Button variant="outline" size="sm">
-              Ekspor
-            </Button>
-          </a>
-        )}
-        <a href={`/api/kartu?tahun=${tahun}`} target="_blank" rel="noopener noreferrer">
-          <Button variant="outline" size="sm">
-            Kartu
-          </Button>
-        </a>
-        {bolehTulis && (
-          <Link href={`/data/${tahun}/tambah`}>
-            <Button size="sm">Tambah</Button>
-          </Link>
-        )}
       </div>
 
       {/* Aksi massal */}
