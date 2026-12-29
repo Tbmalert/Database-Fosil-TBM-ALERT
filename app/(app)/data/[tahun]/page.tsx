@@ -9,6 +9,7 @@ import { tahunSchema, type Anggota } from "@/lib/schema";
 import { TabelLive } from "@/components/tabel-live";
 import { PemilihTahun } from "@/components/pemilih-tahun";
 
+
 export default async function DaftarData({
   params,
   searchParams,
@@ -70,10 +71,6 @@ export default async function DaftarData({
       </div>
 
       {/* Pemilih tahun */}
-      <div className="mt-3 print:hidden">
-        <PemilihTahun tahunList={tahunList} tahun={tahun} />
-      </div>
-
       <TabelLive
         tahun={tahun}
         awal={list}
@@ -82,6 +79,7 @@ export default async function DaftarData({
         bolehTulis={bolehTulis(sesi.peran)}
         tersembunyi={tersembunyi}
         korsil={korsil}
+        tahunList={tahunList}
       />
     </div>
   );

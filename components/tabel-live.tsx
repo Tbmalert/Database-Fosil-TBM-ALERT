@@ -8,6 +8,7 @@ import { tampilHp } from "@/lib/hp";
 import { tautanKontak } from "@/lib/tautan-kontak";
 import { AksiBaris } from "@/components/aksi-baris";
 import { TombolPengaturanTahun } from "@/components/tombol-pengaturan-tahun";
+import { PemilihTahun } from "@/components/pemilih-tahun";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/toast";
 import type { Anggota, Kolom } from "@/lib/schema";
@@ -90,13 +91,15 @@ type Props = {
   tersembunyi?: boolean;
   /** Nama koordinator fosil dari kop atas sheet (bukan baris data). */
   korsil?: string;
+  /** Daftar tahun untuk dropdown pemilih angkatan. */
+  tahunList?: string[];
 };
 
 /**
  * Tabel satu tahun dengan pencarian live (cache awal dari server,
  * query berikutnya ambil /api/data/<tahun> tanpa reload halaman).
  */
-export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembunyi = false, korsil = "" }: Props) {
+export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembunyi = false, korsil = "", tahunList = [] }: Props) {
   const toast = useToast();
   const inputCari = useRef<HTMLInputElement>(null);
 
@@ -235,9 +238,9 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
   return (
     <div>
       <KopDaftar tahun={tahun} jumlah={list.length} />
-      {/* Baris 1: cari + tambah */}
+      {/* Baris 1: cari + pilih tahun + tambah */}
       <div className="mt-4 flex flex-wrap items-center gap-2 print:hidden">
-        <div className="relative min-w-[14rem] flex-1">
+        <div className="relative min-w-0 flex-1">
           <input
             ref={inputCari}
             value={q}
@@ -251,6 +254,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
             </span>
           )}
         </div>
+        {tahunList.length > 0 && <PemilihTahun tahunList={tahunList} tahun={tahun} />}
         {bolehTulis && (
           <Link href={`/data/${tahun}/tambah`}>
             <Button size="sm" className="h-10 gap-1.5">
