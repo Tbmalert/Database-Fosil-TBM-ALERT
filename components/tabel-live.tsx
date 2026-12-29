@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { URUTAN, type Urutan } from "@/lib/urutan";
@@ -14,23 +15,58 @@ import { useToast } from "@/components/toast";
 import type { Anggota, Kolom } from "@/lib/schema";
 import { Printer, Download, Plus, IdCard, Settings, RotateCcw, Users } from "lucide-react";
 
-/** Kop + watermark untuk cetak daftar (muncul saat print via CSS). */
-function KopDaftar({ tahun, jumlah }: { tahun: string; jumlah: number }) {
-  return (
-    <div id="cetak-daftar-kop" className="hidden">
-      <div className="kop-cetak">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/tbm-96.png" alt="Logo TBM ALERT" className="kop-logo" />
-        <div>
-          <p className="kop-judul">DATABASE FOSIL TBM ALERT</p>
-          <p className="kop-sub">FKIK UMY · Daftar anggota angkatan {tahun} · {jumlah} orang</p>
+/**
+ * Portal cetak daftar: kop hitam (logo + judul), watermark, tabel anggota,
+ * dan kop bawah — layout sama seperti cetak detail per nama.
+ * Dipasang ke body via portal; hanya tampil saat print (class print-daftar).
+ */
+function PortalCetakDaftar({ tahun, jumlah, baris }: { tahun: string; jumlah: number; baris: Anggota[] }) {
+  const [terpasang, setTerpasang] = useState(false);
+  useEffect(() => setTerpasang(true), []);
+  if (!terpasang) return null;
+  return createPortal(
+    <div id="cetak-daftar-portal">
+      <div id="cetak-daftar">
+        <div className="kop-cetak">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/tbm-96.png" alt="Logo TBM ALERT" className="kop-logo" />
+          <div>
+            <p className="kop-judul">DATABASE FOSIL TBM ALERT</p>
+            <p className="kop-sub">FKIK UMY · Daftar anggota angkatan {tahun} · {jumlah} orang</p>
+          </div>
+        </div>
+        <div className="watermark" aria-hidden>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/tbm.png" alt="" className="watermark-logo" />
+        </div>
+        <table className="tabel-data tabel-daftar">
+          <thead>
+            <tr>
+              <th className="th-daftar">No</th>
+              <th className="th-daftar">Nama Lengkap</th>
+              <th className="th-daftar">Divisi/Jabatan Terakhir</th>
+              <th className="th-daftar">Nomor ALERT</th>
+              <th className="th-daftar">Nomor HP</th>
+            </tr>
+          </thead>
+          <tbody>
+            {baris.map((a, i) => (
+              <tr key={a.ID}>
+                <td className="td-angka">{i + 1}</td>
+                <td>{a["Nama Lengkap"]}</td>
+                <td>{a["Divisi/Jabatan Terakhir"] || "—"}</td>
+                <td className="td-angka">{a["Nomor ALERT"] || "—"}</td>
+                <td className="td-angka">{a["Nomor HP"] || "—"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="kop-bawah">
+          <p>Cetak dari Database Fosil TBM ALERT · FKIK UMY</p>
         </div>
       </div>
-      <div className="watermark" aria-hidden>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/tbm.png" alt="" className="watermark-logo" />
-      </div>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -237,7 +273,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
 
   return (
     <div>
-      <KopDaftar tahun={tahun} jumlah={list.length} />
+      <PortalCetakDaftar tahun={tahun} jumlah={tampil.length} baris={tampil} />
       {/* Baris 1: cari + pilih tahun + tambah */}
       <div className="mt-4 flex flex-wrap items-center gap-2 print:hidden">
         <div className="relative min-w-0 flex-1">

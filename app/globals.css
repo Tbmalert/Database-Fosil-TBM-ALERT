@@ -87,6 +87,12 @@
   display: none;
 }
 
+/* Portal cetak daftar tersembunyi di layar; hanya tampil saat print
+   (diaktifkan body.print-daftar). */
+#cetak-daftar-portal {
+  display: none;
+}
+
 @media print {
   body {
     background: #fff;
@@ -117,11 +123,14 @@
   #cetak-detail-portal {
     display: none;
   }
-  /* Mode cetak daftar: kop + watermark tampil di atas tabel. */
-  body.print-daftar #cetak-daftar-kop {
+  /* Mode cetak daftar: hanya portal cetak daftar yang tampil. */
+  body.print-daftar > *:not(#cetak-daftar-portal) {
+    display: none !important;
+  }
+  body.print-daftar #cetak-daftar-portal {
     display: block !important;
   }
-  #cetak-daftar-kop {
+  #cetak-daftar-portal {
     display: none;
   }
 
@@ -215,6 +224,20 @@
   }
   .td-nilai {
     color: #000;
+  }
+  /* Tabel daftar: header tebal dengan garis bawah. */
+  .th-daftar {
+    text-align: left;
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #555;
+    padding: 6px 8px;
+    border-bottom: 2px solid #000;
+  }
+  .td-angka {
+    white-space: nowrap;
   }
   .kolom-qr {
     width: 170px;
