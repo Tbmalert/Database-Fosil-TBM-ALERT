@@ -389,7 +389,7 @@ export function TabelLive({ tahun, awal, qAwal, urutAwal, bolehTulis, tersembuny
       {/* Aksi massal */}
       {bolehTulis && terpilih.size > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 print:hidden">
-          <span className="text-sm font-semibold">{terpilih} dipilih</span>
+          <span className="text-sm font-semibold">{terpilih.size} dipilih</span>
           <Button
             variant="destructive"
             size="sm"

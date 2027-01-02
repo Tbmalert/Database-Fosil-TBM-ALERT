@@ -87,7 +87,7 @@ export function FormLogin() {
               mode === m ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-secondary"
             )}
           >
-            {m === "alert" ? "ALERT" : "Pengurus"}
+            {m === "alert" ? "ALERT" : "Administrator"}
           </button>
         ))}
       </div>
